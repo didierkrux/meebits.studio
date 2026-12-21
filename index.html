@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Meebits Studio · Games with Meebits</title>
+  <meta name="description" content="Browser games starring Meebits. Play Tower Monster: fight your way up the tower, alone or as a team." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://meebits.studio/" />
+  <meta property="og:title" content="Meebits Studio" />
+  <meta property="og:description" content="Browser games starring Meebits." />
+  <meta property="og:image" content="https://meebits.studio/og.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="theme-color" content="#2a1f3d" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="/"><img src="/favicon.svg" alt="" width="32" height="32" /> Meebits Studio</a>
+    <div class="lang"><button data-lang="en">EN</button><button data-lang="fr">FR</button></div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <h1 data-en="Games starring Meebits" data-fr="Des jeux avec des Meebits">Games starring Meebits</h1>
+      <p data-en="Free browser games: no download, on computers, phones and tablets. Play alone or with friends."
+         data-fr="Des jeux gratuits dans le navigateur : rien à installer, sur ordinateur, téléphone et tablette. Seul ou entre amis.">
+        Free browser games: no download, on computers, phones and tablets. Play alone or with friends.</p>
+    </section>
+
+    <section class="games" aria-label="Games">
+      <article class="game featured">
+        <a class="cover" href="https://tower.meebits.studio/">
+          <img src="/games/tower-monster.jpg" alt="Tower Monster" width="960" height="540" />
+          <span class="badge" data-en="Play now" data-fr="Jouer">Play now</span>
+        </a>
+        <div class="info">
+          <h2>Tower Monster</h2>
+          <p data-en="Fall from the sky into a village, gear up in its shops, then fight your way up a tower full of monsters. Five worlds, guardians, 15 weapons, 11 spells, teams, chat and a leaderboard."
+             data-fr="Tombe du ciel dans un village, équipe-toi dans ses boutiques, puis grimpe une tour pleine de monstres. Cinq mondes, des gardiens, 15 armes, 11 sorts, des équipes, un chat et un classement.">
+            Fall from the sky into a village, gear up in its shops, then fight your way up a tower full of monsters. Five worlds, guardians, 15 weapons, 11 spells, teams, chat and a leaderboard.</p>
+          <ul class="tags">
+            <li data-en="Action" data-fr="Action">Action</li>
+            <li data-en="Multiplayer" data-fr="Multijoueur">Multiplayer</li>
+            <li data-en="Phone & computer" data-fr="Téléphone et ordinateur">Phone &amp; computer</li>
+          </ul>
+          <a class="play" href="https://tower.meebits.studio/" data-en="▶ Play Tower Monster" data-fr="▶ Jouer à Tower Monster">▶ Play Tower Monster</a>
+        </div>
+      </article>
+
+      <article class="game soon">
+        <div class="cover placeholder"><span>?</span></div>
+        <div class="info">
+          <h2 data-en="Next game" data-fr="Prochain jeu">Next game</h2>
+          <p data-en="Something new is being built in the studio." data-fr="Un nouveau jeu se prépare dans le studio.">Something new is being built in the studio.</p>
+          <span class="badge-soon" data-en="Coming soon" data-fr="Bientôt">Coming soon</span>
+        </div>
+      </article>
+
+      <article class="game soon">
+        <div class="cover placeholder alt"><span>?</span></div>
+        <div class="info">
+          <h2 data-en="And another" data-fr="Et un autre">And another</h2>
+          <p data-en="More Meebits games are on the way." data-fr="D'autres jeux Meebits arrivent.">More Meebits games are on the way.</p>
+          <span class="badge-soon" data-en="Coming soon" data-fr="Bientôt">Coming soon</span>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <footer>
+    <p data-en="Meebits models and artwork belong to their holders under the Meebits NFT License. Fan-made, noncommercial games."
+       data-fr="Les modèles et visuels Meebits appartiennent à leurs détenteurs, sous la licence NFT Meebits. Jeux de fans, non commerciaux.">
+      Meebits models and artwork belong to their holders under the Meebits NFT License. Fan-made, noncommercial games.</p>
+  </footer>
+
+  <script>
+    // English by default; French if chosen (remembered) or if the browser prefers it and nothing was chosen.
+    const saved = localStorage.getItem("meebits-studio-lang");
+    let lang = saved || "en";
+    const apply = (l) => {
+      lang = l;
+      document.documentElement.lang = l;
+      document.querySelectorAll("[data-en]").forEach((el) => (el.textContent = el.dataset[l]));
+      document.querySelectorAll(".lang button").forEach((b) => b.classList.toggle("on", b.dataset.lang === l));
+    };
+    document.querySelectorAll(".lang button").forEach((b) => (b.onclick = () => {
+      localStorage.setItem("meebits-studio-lang", b.dataset.lang);
+      apply(b.dataset.lang);
+    }));
+    apply(lang);
+  </script>
+</body>
+</html>

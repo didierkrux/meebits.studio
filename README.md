@@ -1,0 +1,28 @@
+# meebits.studio
+
+The home page of Meebits Studio: browser games starring Meebits. A plain static site (`index.html`,
+`style.css`, images), no build step.
+
+## Games
+
+| Game | Where it runs | Code |
+|---|---|---|
+| Tower Monster | https://tower.meebits.studio | [didierkrux/tour-monster](https://github.com/didierkrux/tour-monster) |
+
+Each game is its own Vercel project on its own subdomain (`<game>.meebits.studio`). This page only links
+to them. To add a game: add a card in `index.html` and its picture in `games/`.
+
+## Hosting on Vercel
+
+1. Vercel: **Add New → Project**, import this repository. Framework preset: **Other**, no build command,
+   output directory: the repository root. Deploy.
+2. In this project: **Settings → Domains**, add `meebits.studio` (and `www.meebits.studio`, redirected to it).
+3. In the Tower Monster project: **Settings → Domains**, add `tower.meebits.studio`.
+4. At the registrar of `meebits.studio`, add the DNS records Vercel shows for each domain (an `A` record
+   for the root, `CNAME` records to `cname.vercel-dns.com` for `www` and `tower`), or move the domain's
+   nameservers to Vercel.
+
+## Rights
+
+Meebits models and artwork belong to their holders under the
+[Meebits NFT License Terms](https://meebits.com/legal/license): fan-made, noncommercial use only.
