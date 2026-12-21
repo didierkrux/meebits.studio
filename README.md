@@ -7,7 +7,7 @@ The home page of Meebits Studio: browser games starring Meebits. A plain static 
 
 | Game | Where it runs | Code |
 |---|---|---|
-| Tower Monster | https://tower.meebits.studio | [didierkrux/tour-monster](https://github.com/didierkrux/tour-monster) |
+| Tower Monster | https://tower.meebits.studio | [didierkrux/tower-monster](https://github.com/didierkrux/tower-monster) |
 
 Each game is its own Vercel project on its own subdomain (`<game>.meebits.studio`). This page only links
 to them. To add a game: add a card in `index.html` and its picture in `games/`.

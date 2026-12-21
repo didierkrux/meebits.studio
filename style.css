@@ -48,3 +48,5 @@ footer { text-align: center; padding: 10px 20px max(28px, env(safe-area-inset-bo
   .games { grid-template-columns: 1fr; }
   .game.featured { flex-direction: column; }
 }
+.links { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 20px; }
+.code { font-weight: 800; color: #5a4a8a; text-underline-offset: 3px; }
