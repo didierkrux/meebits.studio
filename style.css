@@ -44,6 +44,7 @@ footer { text-align: center; padding: 10px 20px max(28px, env(safe-area-inset-bo
 .maker a:hover img { transform: translateY(-6px); }
 .sign { margin-bottom: 50px; padding: 14px 18px; font-size: 18px; font-weight: 900;
   background: var(--card); border-radius: 14px; box-shadow: 0 4px 0 rgb(42 31 61 / 0.14); }
+@media (max-width: 480px) { .maker { gap: 10px; } .sign { padding: 13px 14px; font-size: 15px; } }
 .sign a { color: #5a4a8a; text-underline-offset: 3px; }
 @media (max-width: 760px) {
   .games { grid-template-columns: 1fr; }
