@@ -8,9 +8,10 @@ The home page of Meebits Studio: browser games starring Meebits. A plain static 
 | Game | Where it runs | Code |
 |---|---|---|
 | Tower Monster | https://tower.meebits.studio | [didierkrux/tower-monster](https://github.com/didierkrux/tower-monster) |
+| Elliot (English lessons) | https://elliot.meebits.studio | [didierkrux/elliot-english-teacher](https://github.com/didierkrux/elliot-english-teacher) |
 
-Each game is its own Vercel project on its own subdomain (`<game>.meebits.studio`). This page only links
-to them. To add a game: add a card in `index.html` and its picture in `games/`.
+Each game has its own subdomain (`<game>.meebits.studio`), and this page only links to them. Tower Monster
+is its own Vercel project. Elliot needs its own always-on server: see its README. To add a game: add a card in `index.html` and its picture in `games/`.
 
 ## Hosting on Vercel
 

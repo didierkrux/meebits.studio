@@ -1,6 +1,7 @@
 {
   "cleanUrls": true,
   "redirects": [
-    { "source": "/tower-monster", "destination": "https://tower.meebits.studio/", "permanent": false }
+    { "source": "/tower-monster", "destination": "https://tower.meebits.studio/", "permanent": false },
+    { "source": "/elliot", "destination": "https://elliot.meebits.studio/", "permanent": false }
   ]
 }
