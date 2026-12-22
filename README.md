@@ -1,17 +1,17 @@
 # meebits.studio
 
-The home page of Meebits Studio: browser games starring Meebits. A plain static site (`index.html`,
+The home page of Meebits Studio: browser projects starring Meebits. A plain static site (`index.html`,
 `style.css`, images), no build step.
 
-## Games
+## Projects
 
-| Game | Where it runs | Code |
+| Project | Where it runs | Code |
 |---|---|---|
 | Tower Monster | https://tower.meebits.studio | [didierkrux/tower-monster](https://github.com/didierkrux/tower-monster) |
 | Elliot (English lessons) | https://elliot.meebits.studio | [didierkrux/elliot-english-teacher](https://github.com/didierkrux/elliot-english-teacher) |
 
-Each game has its own subdomain (`<game>.meebits.studio`), and this page only links to them. Tower Monster
-is its own Vercel project. Elliot needs its own always-on server: see its README. To add a game: add a card in `index.html` and its picture in `games/`.
+Each project has its own subdomain (`<project>.meebits.studio`), and this page only links to them. Tower Monster
+is its own Vercel project. Elliot needs its own always-on server: see its README. To add a project: add a card in `index.html` and its picture in `games/`.
 
 ## Hosting on Vercel
 
