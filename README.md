@@ -8,7 +8,7 @@ The home page of Meebits Studio: browser projects starring Meebits. A plain stat
 | Project | Where it runs | Code |
 |---|---|---|
 | Tower Monster | https://tower.meebits.studio | [didierkrux/tower-monster](https://github.com/didierkrux/tower-monster) |
-| Elliot (English lessons) | https://elliot.meebits.studio | [didierkrux/elliot-english-teacher](https://github.com/didierkrux/elliot-english-teacher) |
+| Elliot (language lessons) | https://elliot.meebits.studio | [didierkrux/elliot-english-teacher](https://github.com/didierkrux/elliot-english-teacher) |
 
 Each project has its own subdomain (`<project>.meebits.studio`), and this page only links to them. Tower Monster
 is its own Vercel project. Elliot needs its own always-on server: see its README. To add a project: add a card in `index.html` and its picture in `games/`.
