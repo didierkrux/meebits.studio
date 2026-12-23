@@ -1,7 +1,7 @@
 # meebits.studio
 
 The home page of Meebits Studio: browser projects starring Meebits. A plain static site (`index.html`,
-`style.css`, images), no build step.
+`style.css`, images), no build step. It wears the look of Tower Monster's interface (same colours, block shading and title font, Bungee, under the SIL Open Font License in `fonts/`).
 
 ## Projects
 

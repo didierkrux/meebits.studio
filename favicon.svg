@@ -1,4 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" shape-rendering="crispEdges">
-  <rect width="32" height="32" rx="6" fill="#ffb020"/>
-  <path fill="#2a1f3d" d="M6 24V8h4l6 7 6-7h4v16h-4V14l-6 7-6-7v10z"/>
+  <!-- A gold block, lit from above, like every block in the games -->
+  <rect width="32" height="32" rx="3" fill="#211d27"/>
+  <rect x="2" y="2" width="28" height="28" fill="#ecbb5c"/>
+  <rect x="2" y="2" width="28" height="3" fill="#ffe9c4"/>
+  <rect x="2" y="26" width="28" height="4" fill="#b58a50"/>
+  <path fill="#211d27" d="M7 23V9h4l5 6 5-6h4v14h-4v-8l-5 6-5-6v8z"/>
 </svg>
