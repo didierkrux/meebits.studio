@@ -51,7 +51,7 @@ main { max-width: 1180px; margin: 0 auto; padding: 0 20px 40px; }
 .cube .left { transform: rotateY(-90deg) translateZ(calc(var(--s) / 2)); } .cube .right { transform: rotateY(90deg) translateZ(calc(var(--s) / 2)); }
 .cube .top { transform: rotateX(90deg) translateZ(calc(var(--s) / 2)); background: linear-gradient(135deg, rgb(255 255 255 / 0.62), rgb(211 240 255 / 0.3)); }
 .cube .bottom { transform: rotateX(-90deg) translateZ(calc(var(--s) / 2)); background: rgb(74 168 238 / 0.3); }
-.cube .inside { position: absolute; left: 50%; top: 53%; height: 82%; width: auto; transform: translate(-50%, -50%) rotateY(32deg); filter: drop-shadow(0 0 14px rgb(143 214 255 / 0.8)); opacity: 0.9; }
+.cube .inside { position: absolute; left: 50%; top: 53%; height: 82%; width: auto; transform: translate(-50%, -50%) rotateY(32deg); filter: saturate(0.85) brightness(1.05) drop-shadow(0 0 14px rgb(143 214 255 / 0.8)); }
 .puddle { position: absolute; bottom: 8px; left: 50%; width: 300px; height: 46px; transform: translateX(-50%); border-radius: 50%; background: radial-gradient(closest-side, rgb(143 214 255 / 0.5), transparent); filter: blur(4px); }
 .pitch h1 { font-family: var(--title); font-weight: 400; font-size: clamp(30px, 4.6vw, 56px); line-height: 1.06; letter-spacing: 1px; margin: 0 0 18px;
   background: linear-gradient(#fff 20%, var(--ice-light) 55%, var(--ice) 90%); -webkit-background-clip: text; background-clip: text; color: transparent;
@@ -110,3 +110,21 @@ footer p { max-width: 640px; margin: 0 auto 8px; }
 @media (max-width: 480px) { .maker { gap: 10px; } .sign { padding: 11px 13px; font-size: 15px; } .stage { height: 260px; } .cube { --s: 150px; } }
 @media (hover: none) { .cover::before { opacity: 0.55; } } /* nothing to hover with a finger: lighter frost */
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .game, .cover img, .cover::before, .cover::after { transition: none; } }
+
+/* ---- The 3D scene behind the page, and the words that follow the star in the cube ---- */
+#bg { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
+.top, main, footer { position: relative; z-index: 1; }
+.stage { cursor: grab; touch-action: pan-y; outline: none; -webkit-tap-highlight-color: transparent; user-select: none; }
+.stage:active { cursor: grabbing; }
+.stage:focus-visible { box-shadow: 0 0 0 3px var(--ice); border-radius: 12px; }
+.three .cube, .three .puddle { display: none; }
+.now { margin: 0 0 14px; }
+.now .tag { display: block; font-size: 12.5px; font-weight: 800; letter-spacing: 1.2px; text-transform: uppercase; color: var(--ice); margin-bottom: 4px; }
+.now strong { display: block; font-family: var(--title); font-weight: 400; font-size: clamp(22px, 2.6vw, 30px); color: #fff; margin-bottom: 14px; min-height: 1.2em; }
+.now .row { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
+.dots { display: flex; gap: 4px; }
+.dots button { width: 32px; height: 32px; padding: 0; border: 0; background: none; cursor: pointer; display: grid; place-items: center; }
+.dots button::before { content: ""; width: 12px; height: 12px; border-radius: 2px; background: var(--glass); border: 1px solid var(--edge); transform: rotate(45deg); transition: background 0.2s, transform 0.2s; }
+.dots button.on::before { background: var(--ice-light); border-color: #fff; transform: rotate(45deg) scale(1.25); }
+.pitch p.hint { font-size: 14px; margin: 0; color: var(--ice); display: flex; gap: 6px 16px; flex-wrap: wrap; align-items: baseline; }
+.more { color: var(--ice-light); font-weight: 800; }

@@ -22,8 +22,10 @@
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
   <link rel="preload" href="/fonts/bungee.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="stylesheet" href="/style.css" />
+  <script type="importmap">{ "imports": { "three": "/vendor/three/build/three.module.min.js", "three/addons/": "/vendor/three/addons/" } }</script>
 </head>
 <body>
+  <canvas id="bg" aria-hidden="true"></canvas>
   <header class="top">
     <a class="brand" href="/"><img src="/cube.svg" alt="" width="38" height="38" /> Meebits Studio</a>
     <a class="x" href="https://x.com/meebits_studio" target="_blank" rel="noopener" aria-label="Meebits Studio on X" title="@meebits_studio"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a>
@@ -32,9 +34,9 @@
 
   <main>
     <section class="hero">
-      <div class="stage" aria-hidden="true">
+      <div class="stage" role="button" tabindex="0" aria-label="Break the ice: free this star and see the next project">
         <div class="cube">
-          <img class="inside" src="/frozen.svg" alt="" width="152" height="400" />
+          <img class="inside" src="/star.png" alt="" />
           <i class="f front"></i><i class="f back"></i><i class="f left"></i><i class="f right"></i><i class="f top"></i><i class="f bottom"></i>
         </div>
         <div class="puddle"></div>
@@ -44,14 +46,20 @@
         <p data-en="Fresh out of the ice: play and learn for free in your browser. No download, on computers, phones and tablets, alone or with friends."
            data-fr="Tout juste sortis de la glace : joue et apprends gratuitement dans ton navigateur. Rien à installer, sur ordinateur, téléphone et tablette, seul ou entre amis.">
           Fresh out of the ice: play and learn for free in your browser. No download, on computers, phones and tablets, alone or with friends.</p>
-        <a class="down" href="#projects" data-en="Break the ice ↓" data-fr="Briser la glace ↓">Break the ice ↓</a>
+        <div class="now">
+          <span class="tag" data-en="In the ice right now" data-fr="Dans la glace en ce moment">In the ice right now</span>
+          <strong id="star-name">Tower Monster</strong>
+          <div class="row"><a class="play" id="star-go" href="https://tower.meebits.studio/">▶ Play Tower Monster</a><div id="star-dots" class="dots"></div></div>
+        </div>
+        <p class="hint"><span data-en="Tap the cube to break the ice, drag it to spin it." data-fr="Touche le cube pour briser la glace, fais-le glisser pour le tourner.">Tap the cube to break the ice, drag it to spin it.</span>
+          <a class="more" href="#projects" data-en="All projects ↓" data-fr="Tous les projets ↓">All projects ↓</a></p>
       </div>
     </section>
 
     <div class="drips" aria-hidden="true"></div>
 
     <section class="games" id="projects" aria-label="Projects">
-      <article class="game featured">
+      <article class="game featured" data-star="tower-monster">
         <a class="cover" href="https://tower.meebits.studio/">
           <img src="/games/tower-monster.jpg" alt="Tower Monster: three Meebits with weapons face a goblin, a slime and a golem below the Tower" width="1200" height="630" />
         </a>
@@ -70,7 +78,7 @@
         </div>
       </article>
 
-      <article class="game featured">
+      <article class="game featured" data-star="elliot">
         <a class="cover" href="https://elliot.meebits.studio/">
           <img src="/games/elliot.jpg" alt="Elliot, an elephant Meebit who teaches languages" width="1200" height="630" />
         </a>
@@ -90,7 +98,7 @@
         </div>
       </article>
 
-      <article class="game featured">
+      <article class="game featured" data-star="eli5">
         <a class="cover" href="https://eli5.meebits.studio/">
           <img src="/games/eli5.jpg" alt="eli5: Eli, a Meebit in a suit and glasses, next to the words Ethereum, explained like I'm 5" width="1200" height="630" />
         </a>
@@ -156,5 +164,6 @@
       requestAnimationFrame(turn);
     })();
   </script>
+  <script type="module" src="/scene.js"></script>
 </body>
 </html>

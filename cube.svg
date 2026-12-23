@@ -1,14 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <!-- The studio's mark: an ice cube seen from a corner, with a Meebit frozen inside -->
-  <path d="M32 4 58 18v28L32 60 6 46V18z" fill="#0b1730"/>
-  <path d="M32 8 54 20 32 32 10 20z" fill="#eaf8ff"/>
-  <path d="M10 20 32 32v24L10 44z" fill="#8fd6ff"/>
-  <path d="M54 20 32 32v24l22-12z" fill="#4aa8ee"/>
-  <g fill="#0b1730" opacity=".5">
-    <rect x="27" y="25" width="10" height="9"/>
-    <rect x="25" y="35" width="14" height="12"/>
-    <rect x="26" y="47" width="5" height="6"/><rect x="33" y="47" width="5" height="6"/>
+  <!-- The studio's mark: an ice cube seen from a corner, with a Meebit's two eyes looking out -->
+  <g stroke-linejoin="round" stroke-width="3">
+    <path d="M32 7 55 20 32 33 9 20z" fill="#e4f5ff" stroke="#e4f5ff"/>
+    <path d="M9 20 32 33v25L9 45z" fill="#8fd6ff" stroke="#8fd6ff"/>
+    <path d="M55 20 32 33v25l23-13z" fill="#3f9be6" stroke="#3f9be6"/>
   </g>
-  <path d="M14 24v9l4 2v-9z" fill="#fff" opacity=".75"/>
-  <path d="M32 8 54 20 32 32 10 20z" fill="none" stroke="#fff" stroke-width="1.5" opacity=".9"/>
+  <path d="M14.5 31.5l4.5 2.5v6l-4.5-2.5zM23 36.3l4.5 2.5v6L23 42.3z" fill="#0b1730"/>
 </svg>
