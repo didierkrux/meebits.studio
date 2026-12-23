@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <title>Meebits Studio · Projects starring Meebits</title>
+  <title>🧊 Meebits Studio · Projects starring Meebits</title>
   <meta name="description" content="Meebits Studio makes free browser projects starring Meebits, to play and learn: no download, on computers, phones and tablets, alone or with friends." />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://meebits.studio/" />
@@ -11,34 +11,46 @@
   <meta property="og:description" content="Free browser projects starring Meebits: play and learn with no download, on computers, phones and tablets, alone or with friends." />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
-  <meta property="og:image:alt" content="Five Meebits under the Meebits Studio logo" />
+  <meta property="og:image:alt" content="An ice cube with a Meebit frozen inside, next to the words Meebits Studio" />
   <meta property="og:image" content="https://meebits.studio/og.jpg" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:site" content="@meebits_studio" />
   <meta name="twitter:title" content="Meebits Studio · Projects starring Meebits" />
   <meta name="twitter:description" content="Free browser projects starring Meebits. Play and learn with no download, alone or with friends." />
   <meta name="twitter:image" content="https://meebits.studio/og.jpg" />
-  <meta name="theme-color" content="#37313e" />
+  <meta name="theme-color" content="#0b1730" />
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
   <link rel="preload" href="/fonts/bungee.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="stylesheet" href="/style.css" />
 </head>
 <body>
   <header class="top">
-    <a class="brand" href="/"><img src="/favicon.svg" alt="" width="32" height="32" /> Meebits Studio</a>
+    <a class="brand" href="/"><img src="/cube.svg" alt="" width="38" height="38" /> Meebits Studio</a>
     <a class="x" href="https://x.com/meebits_studio" target="_blank" rel="noopener" aria-label="Meebits Studio on X" title="@meebits_studio"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a>
     <div class="lang"><button data-lang="en">EN</button><button data-lang="fr">FR</button></div>
   </header>
 
   <main>
     <section class="hero">
-      <h1 data-en="Projects starring Meebits" data-fr="Des projets avec des Meebits">Projects starring Meebits</h1>
-      <p data-en="Play and learn for free in your browser: no download, on computers, phones and tablets. Alone or with friends."
-         data-fr="Joue et apprends gratuitement dans ton navigateur : rien à installer, sur ordinateur, téléphone et tablette. Seul ou entre amis.">
-        Play and learn for free in your browser: no download, on computers, phones and tablets. Alone or with friends.</p>
+      <div class="stage" aria-hidden="true">
+        <div class="cube">
+          <img class="inside" src="/meebit-11752.png" alt="" width="152" height="400" />
+          <i class="f front"></i><i class="f back"></i><i class="f left"></i><i class="f right"></i><i class="f top"></i><i class="f bottom"></i>
+        </div>
+        <div class="puddle"></div>
+      </div>
+      <div class="pitch">
+        <h1 data-en="Projects starring Meebits" data-fr="Des projets avec des Meebits">Projects starring Meebits</h1>
+        <p data-en="Fresh out of the ice: play and learn for free in your browser. No download, on computers, phones and tablets, alone or with friends."
+           data-fr="Tout juste sortis de la glace : joue et apprends gratuitement dans ton navigateur. Rien à installer, sur ordinateur, téléphone et tablette, seul ou entre amis.">
+          Fresh out of the ice: play and learn for free in your browser. No download, on computers, phones and tablets, alone or with friends.</p>
+        <a class="down" href="#projects" data-en="Break the ice ↓" data-fr="Briser la glace ↓">Break the ice ↓</a>
+      </div>
     </section>
 
-    <section class="games" aria-label="Projects">
+    <div class="drips" aria-hidden="true"></div>
+
+    <section class="games" id="projects" aria-label="Projects">
       <article class="game featured">
         <a class="cover" href="https://tower.meebits.studio/">
           <img src="/games/tower-monster.jpg" alt="Tower Monster: three Meebits with weapons face a goblin, a slime and a golem below the Tower" width="960" height="540" />
@@ -107,6 +119,24 @@
       apply(b.dataset.lang);
     }));
     apply(lang);
+  </script>
+  <script>
+    // The cube turns by itself and leans towards the pointer (still, for people who prefer less motion).
+    (() => {
+      const cube = document.querySelector(".cube"), inside = document.querySelector(".cube .inside");
+      if (!cube || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      let tx = 0, ty = 0, x = 0, y = 0, spin = 0, last = performance.now();
+      addEventListener("pointermove", (e) => { tx = (e.clientX / innerWidth - 0.5) * 50; ty = (e.clientY / innerHeight - 0.5) * 24; });
+      const turn = (now) => {
+        const dt = Math.min(0.05, (now - last) / 1000); last = now;
+        spin += dt * 14; x += (tx - x) * 0.06; y += (ty - y) * 0.06;
+        const yaw = -32 + spin + x;
+        cube.style.transform = `rotateX(${-18 - y}deg) rotateY(${yaw}deg)`;
+        inside.style.transform = `translate(-50%, -50%) rotateY(${-yaw}deg)`; // the Meebit keeps facing us
+        requestAnimationFrame(turn);
+      };
+      requestAnimationFrame(turn);
+    })();
   </script>
 </body>
 </html>

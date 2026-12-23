@@ -1,7 +1,11 @@
 # meebits.studio
 
 The home page of Meebits Studio: browser projects starring Meebits. A plain static site (`index.html`,
-`style.css`, images), no build step. It wears the look of Tower Monster's interface (same colours, block shading and title font, Bungee, under the SIL Open Font License in `fonts/`).
+`style.css`, images), no build step.
+
+## Brand
+
+The studio's mark is an ice cube with a Meebit frozen inside (`cube.svg`, also the favicon): every project comes "fresh out of the ice". Deep navy, ice blues and white frost, with amber for what you press; titles in Bungee (SIL Open Font License, `fonts/`). The cube at the top of the page is plain CSS 3D and turns towards the pointer; project cards are frosted and thaw on hover. The share picture `og.jpg` is a 1200 x 630 screenshot of `art/og.html`.
 
 ## Projects
 

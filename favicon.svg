@@ -1,8 +1,14 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" shape-rendering="crispEdges">
-  <!-- A gold block, lit from above, like every block in the games -->
-  <rect width="32" height="32" rx="3" fill="#211d27"/>
-  <rect x="2" y="2" width="28" height="28" fill="#ecbb5c"/>
-  <rect x="2" y="2" width="28" height="3" fill="#ffe9c4"/>
-  <rect x="2" y="26" width="28" height="4" fill="#b58a50"/>
-  <path fill="#211d27" d="M7 23V9h4l5 6 5-6h4v14h-4v-8l-5 6-5-6v8z"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- The studio's mark: an ice cube seen from a corner, with a Meebit frozen inside -->
+  <path d="M32 4 58 18v28L32 60 6 46V18z" fill="#0b1730"/>
+  <path d="M32 8 54 20 32 32 10 20z" fill="#eaf8ff"/>
+  <path d="M10 20 32 32v24L10 44z" fill="#8fd6ff"/>
+  <path d="M54 20 32 32v24l22-12z" fill="#4aa8ee"/>
+  <g fill="#0b1730" opacity=".5">
+    <rect x="27" y="25" width="10" height="9"/>
+    <rect x="25" y="35" width="14" height="12"/>
+    <rect x="26" y="47" width="5" height="6"/><rect x="33" y="47" width="5" height="6"/>
+  </g>
+  <path d="M14 24v9l4 2v-9z" fill="#fff" opacity=".75"/>
+  <path d="M32 8 54 20 32 32 10 20z" fill="none" stroke="#fff" stroke-width="1.5" opacity=".9"/>
 </svg>
