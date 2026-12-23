@@ -51,7 +51,7 @@ main { max-width: 1180px; margin: 0 auto; padding: 0 20px 40px; }
 .cube .left { transform: rotateY(-90deg) translateZ(calc(var(--s) / 2)); } .cube .right { transform: rotateY(90deg) translateZ(calc(var(--s) / 2)); }
 .cube .top { transform: rotateX(90deg) translateZ(calc(var(--s) / 2)); background: linear-gradient(135deg, rgb(255 255 255 / 0.62), rgb(211 240 255 / 0.3)); }
 .cube .bottom { transform: rotateX(-90deg) translateZ(calc(var(--s) / 2)); background: rgb(74 168 238 / 0.3); }
-.cube .inside { position: absolute; left: 50%; top: 53%; height: 82%; width: auto; transform: translate(-50%, -50%) rotateY(32deg); filter: saturate(0.82) brightness(1.06) drop-shadow(0 0 14px rgb(143 214 255 / 0.8)); }
+.cube .inside { position: absolute; left: 50%; top: 53%; height: 82%; width: auto; transform: translate(-50%, -50%) rotateY(32deg); filter: drop-shadow(0 0 14px rgb(143 214 255 / 0.8)); opacity: 0.9; }
 .puddle { position: absolute; bottom: 8px; left: 50%; width: 300px; height: 46px; transform: translateX(-50%); border-radius: 50%; background: radial-gradient(closest-side, rgb(143 214 255 / 0.5), transparent); filter: blur(4px); }
 .pitch h1 { font-family: var(--title); font-weight: 400; font-size: clamp(30px, 4.6vw, 56px); line-height: 1.06; letter-spacing: 1px; margin: 0 0 18px;
   background: linear-gradient(#fff 20%, var(--ice-light) 55%, var(--ice) 90%); -webkit-background-clip: text; background-clip: text; color: transparent;
