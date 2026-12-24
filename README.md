@@ -17,8 +17,11 @@ a Meebit's two eyes looking out (`cube.svg`, also the favicon). The share pictur
 
 - `index.html`: all the words, in English and French (`data-en`, `data-fr`), one `.say` block per project.
 - `page.js`: languages, scrolling and tabs. The three cubes sit one above the other and the page's scroll moves the
-  camera down past them; when you stop between two, it finishes the move. The tabs, the "Next" arrow, the arrow keys
-  and a sideways swipe go to the same places.
+  camera down past them; when you stop between two, it finishes the move. The tabs, the "Next" arrow and the arrow keys
+  go to the same places.
+- On touch screens (`html.touch`) the body scrolls instead of the page and the phone itself stops on each project
+  (scroll-snap): no script moves the page, and the browser's bars stay put. The band at the top has the same colour as
+  `theme-color`, because some phone browsers keep the first colour they were given.
 - `lib.js` (three.js, vendored in `vendor/three`, MIT): the pieces. `star()` loads a project's own Meebit
   (`models/<project>.glb`) and moves it by its joints; `iceCube()` is the cube; `placeTower()`, `placeClass()` and
   `placeEth()` are the worlds.

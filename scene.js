@@ -17,7 +17,7 @@ const r = new T.WebGLRenderer({ canvas, antialias: true, alpha: true }); r.shado
 let ratio = Math.min(devicePixelRatio, 2);
 const s = new T.Scene(), cam = new T.PerspectiveCamera(24, 1, 0.1, 90);
 s.add(new T.HemisphereLight(0xffffff, 0xcfd8ff, 1.9));
-const sun = new T.DirectionalLight(0xfff0d8, 2.4); sun.castShadow = true; sun.shadow.mapSize.setScalar(2048); Object.assign(sun.shadow.camera, { left: -5, right: 5, top: 6, bottom: -4 }); sun.shadow.bias = -0.0006; s.add(sun, sun.target);
+const sun = new T.DirectionalLight(0xfff0d8, 2.4); sun.castShadow = true; sun.shadow.mapSize.setScalar(page.touch ? 1024 : 2048); Object.assign(sun.shadow.camera, { left: -5, right: 5, top: 6, bottom: -4 }); sun.shadow.bias = -0.0006; s.add(sun, sun.target);
 await Promise.all(["900 20px Unbounded", "700 20px Unbounded"].map((f) => document.fonts.load(f).catch(() => 0)));
 
 // ---- Build ----
@@ -48,12 +48,12 @@ const crackOpen = (c) => { c.broke = 7; c.energy = 0; c.freed = true; for (const
   if (cubes.every((q) => q.freed)) { blizzard = 14; cubes.forEach((q) => (q.freed = false)); } };
 const ray = new T.Raycaster(), ptr = new T.Vector2(0, 0); let drag = null, over = false;
 const aim = (e) => { const b = canvas.getBoundingClientRect(); ptr.set(((e.clientX - b.left) / b.width) * 2 - 1, 1 - ((e.clientY - b.top) / b.height) * 2); ray.setFromCamera(ptr, cam); const c = cubes[cur]; if (c.k && ray.intersectObject(c.k.hit).length) return "star"; const box = new T.Box3(new T.Vector3(-2.1, c.g.position.y, -2.1), new T.Vector3(2.1, c.g.position.y + SIDE, 2.1)); return ray.ray.intersectsBox(box) ? "cube" : ""; };
-canvas.addEventListener("pointerdown", (e) => { const on = aim(e); drag = { on, x0: e.clientX, x: e.clientX, far: 0, dir: 0, turns: 0, time: e.timeStamp, touch: e.pointerType !== "mouse" }; });
+canvas.addEventListener("pointerdown", (e) => { const on = aim(e); drag = { on, x: e.clientX, far: 0, dir: 0 }; });
 addEventListener("pointermove", (e) => {
   if (!drag) { if (e.pointerType === "mouse") { const on = e.target === canvas ? aim(e) : ""; canvas.style.cursor = on === "star" ? "pointer" : on ? "grab" : ""; if (on && !over) cubes[cur].energy = Math.max(cubes[cur].energy, 0.35); over = !!on; ptr.set((e.clientX / innerWidth) * 2 - 1, 1 - (e.clientY / innerHeight) * 2); } return; }
-  const d = e.clientX - drag.x; if (Math.abs(d) > 4) { const dir = Math.sign(d); if (drag.dir && dir !== drag.dir) { drag.turns++; if (drag.on) shake(0.6); } drag.dir = dir; } if (Math.abs(d) < 1) return; drag.x = e.clientX; drag.far += Math.abs(d); if (drag.on) { cubes[cur].to += d * 0.009; canvas.style.cursor = "grabbing"; } });
-const drop = (e) => { if (!drag) return; const c = cubes[cur], net = e.clientX - drag.x0, d = drag; drag = null; canvas.style.cursor = ""; c.to = FRONT + Math.round((c.to - FRONT) / (2 * Math.PI)) * 2 * Math.PI; if (e.type === "pointercancel") return;
-  if (d.far < 8) { if (d.on === "star") { c.glad = 1.6; speak(c); } else if (d.on) shake(1); } else if (d.touch && !d.turns && Math.abs(net) > 55 && e.timeStamp - d.time < 900) page.go(cur + (net < 0 ? 1 : -1)); };
+  const d = e.clientX - drag.x; if (Math.abs(d) > 4) { const dir = Math.sign(d); if (drag.dir && dir !== drag.dir && drag.on) shake(0.6); drag.dir = dir; } if (Math.abs(d) < 1) return; drag.x = e.clientX; drag.far += Math.abs(d); if (drag.on) { cubes[cur].to += d * 0.009; canvas.style.cursor = "grabbing"; } });
+const drop = (e) => { if (!drag) return; const c = cubes[cur], d = drag; drag = null; canvas.style.cursor = ""; c.to = FRONT + Math.round((c.to - FRONT) / (2 * Math.PI)) * 2 * Math.PI; if (e.type === "pointercancel") return;
+  if (d.far < 8) { if (d.on === "star") { c.glad = 1.6; speak(c); } else if (d.on) shake(1); } };
 addEventListener("pointerup", drop); addEventListener("pointercancel", drop);
 // Phones that allow it without asking: shake the phone, shake the cube
 if (window.DeviceMotionEvent && !DeviceMotionEvent.requestPermission && !calm) { let last = 0; addEventListener("devicemotion", (e) => { const a = e.acceleration; if (!a || performance.now() - last < 160) return; if (Math.hypot(a.x, a.y, a.z) > 15) { last = performance.now(); shake(0.6); } }); }
@@ -62,7 +62,7 @@ if (window.DeviceMotionEvent && !DeviceMotionEvent.requestPermission && !calm) {
 let tall = false, dist = 14; const size = () => { const w = world.clientWidth, h = world.clientHeight, a = w / h, F = 2 * Math.tan((12 * Math.PI) / 180); r.setPixelRatio(ratio); r.setSize(w, h, false); cam.aspect = a; tall = a < 1;
   if (tall) { // the cube takes the room left between the name (two lines at most) and the longest text
     const top = $("#name").offsetTop + 1.72 * Math.min(0.15 * w, 0.076 * h) - 8, bottom = Math.min(...says.map((el) => el.offsetTop)), unit = Math.min(w / 5.3, Math.max(150, bottom - top) / 5.15);
-    dist = h / unit / F; cam.setViewOffset(w, h, 0, h / 2 - (top + bottom) / 2, w, h); } else { const mid = a > 1.9 ? 0.63 : 0.68; dist = Math.max(14.6, 2.6 / (0.985 - mid) / (F * a)); cam.setViewOffset(w, h, (0.5 - mid) * w, 0.02 * h, w, h); } cam.updateProjectionMatrix();
+    dist = h / unit / F; cam.setViewOffset(w, h, 0, h / 2 - (top + bottom) / 2, w, h); } else { const mid = a > 1.9 ? 0.63 : 0.68; const band = page.touch ? $(".top").offsetHeight : 0; dist = Math.max((14.6 * h) / (h - band), 2.6 / (0.985 - mid) / (F * a)); cam.setViewOffset(w, h, (0.5 - mid) * w, 0.02 * h - band / 2, w, h); } // the header band takes its share cam.updateProjectionMatrix();
   GAP = dist * F * 1.12; cubes.forEach((c, i) => (c.g.position.y = -i * GAP)); };
 addEventListener("resize", size); size(); new MutationObserver(size).observe(document.documentElement, { attributeFilter: ["lang"] });
 
@@ -70,7 +70,7 @@ addEventListener("resize", size); size(); new MutationObserver(size).observe(doc
 const M = new T.Matrix4(), v = new T.Vector3(), goal = new T.Vector3();
 function tick(dt) {
   t += dt; const e = 1 - Math.exp(-dt * 5); let to = page.progress(); if (hint > 0) { hint -= dt; if (hint < 0.9) to += Math.sin((1 - Math.max(0, hint) / 0.9) * Math.PI) * 0.2; }
-  at += (to - at) * (calm ? 1 : 1 - Math.exp(-dt * 14)); y = -at * GAP; if (page.current !== cur) { cur = page.current; hush(); }
+  at += (to - at) * (calm ? 1 : 1 - Math.exp(-dt * (page.touch ? 30 : 14))); y = -at * GAP; if (page.current !== cur) { cur = page.current; hush(); }
   const ty = y + (tall ? 1.72 : 1.55); cam.position.set(0, ty + dist * 0.255, dist * 0.967); cam.lookAt(0, ty, 0); sun.position.set(-4, y + 9, 8); sun.target.position.set(0, y, 0);
   cubes.forEach((c, i) => { c.g.visible = Math.abs(i - at) < 1; if (!c.g.visible) return;
     c.energy = Math.max(0, c.energy - dt * 0.5); c.glad = Math.max(0, c.glad - dt); const was = c.broke; c.broke = Math.max(0, c.broke - dt); if (was && !c.broke) c.grow = 0; c.grow = Math.min(1, c.grow + dt * 1.6);

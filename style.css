@@ -2,8 +2,6 @@
 @font-face { font-family: Unbounded; src: url(/fonts/unbounded-900.woff2) format("woff2"); font-weight: 900; font-display: swap; }
 @font-face { font-family: Figtree; src: url(/fonts/figtree-500.woff2) format("woff2"); font-weight: 500; font-display: swap; }
 @font-face { font-family: Figtree; src: url(/fonts/figtree-800.woff2) format("woff2"); font-weight: 800; font-display: swap; }
-@property --sky { syntax: "<color>"; inherits: true; initial-value: #6b3fe0; }
-@property --glow { syntax: "<color>"; inherits: true; initial-value: #ff9db0; }
 
 :root { --ink: #1b1740; --ice: #e9f6ff; --title: Unbounded, "Arial Black", system-ui, sans-serif; }
 * { box-sizing: border-box; }
@@ -43,9 +41,13 @@ html:not(.live) .say { display: grid; grid-template-columns: 1.3fr 1fr; gap: 40p
 html:not(.live) .cover img { display: block; width: 100%; height: auto; }
 
 /* ---- With 3D: scroll from one screen to the next; the words on the left, the cube on the right ---- */
-.live #worlds { height: 300vh; height: 300svh; background: var(--glow); color: var(--over); transition: --sky .5s, --glow .5s, color .4s; }
-.live .world { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; background: linear-gradient(var(--sky), var(--glow) 78%);
-  --shown: calc(1 - 2.4 * max(var(--off, 0), -1 * var(--off, 0))); } /* --off: how far the scroll is from this project, from page.js */
+.live #worlds { height: 300vh; height: 300svh; position: relative; background: var(--glow); color: var(--over); transition: color .3s; }
+.live .world { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; }
+.live .sky { position: absolute; inset: 0; background: linear-gradient(var(--sky), var(--glow) 78%); } /* page.js fades them in as you scroll */
+.live .sky + .sky { opacity: 0; will-change: opacity; }
+.live .stop { position: absolute; top: 0; left: 0; width: 1px; height: 33.333%; pointer-events: none; }
+.live .stop:nth-of-type(2) { top: 33.333%; }
+.live .stop:nth-of-type(3) { top: 66.666%; }
 .live .cover { display: none; }
 .live .top { position: absolute; z-index: 4; inset: 0 0 auto; }
 #cube { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: pan-y; opacity: 0; transition: opacity .5s; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
@@ -54,7 +56,7 @@ html:not(.live) .cover img { display: block; width: 100%; height: auto; }
 .live .projects { position: absolute; z-index: 3; inset: 0; pointer-events: none; --left: max(44px, env(safe-area-inset-left)); --high: 23vh; }
 .live h1 { position: absolute; left: var(--left); top: var(--high); font-size: 18px; text-align: left; }
 .live .say { position: absolute; inset: 0; padding: calc(var(--high) + 40px) 0 0 var(--left); visibility: hidden; }
-.live .say.on { visibility: visible; opacity: var(--shown); transform: translateY(calc(var(--off, 0) * -60vh)); }
+.live .say.on { visibility: visible; }
 .live .say > div { width: min(37vw, 640px); }
 .live .say a { pointer-events: auto; }
 .live .say h2 { margin: 0 0 20px -.03em; font-size: var(--big); line-height: .9; letter-spacing: -.05em; text-transform: uppercase; }
@@ -87,7 +89,7 @@ html:not(.live) .next { display: none; }
   .live .world { min-height: 540px; top: min(0px, calc(100svh - 540px)); }
   .live .projects { position: static; }
   .live h1 { position: absolute; z-index: 2; left: 0; right: 0; top: calc(max(18px, env(safe-area-inset-top)) + 56px); margin: 0; font-size: 16px; text-align: center; }
-  .live .name { display: block; position: absolute; z-index: 1; left: 0; right: 0; top: calc(max(18px, env(safe-area-inset-top)) + 88px); margin: 0; text-align: center; font: 900 var(--big)/.86 var(--title); letter-spacing: -.045em; white-space: nowrap; opacity: var(--shown); transform: translateY(calc(var(--off, 0) * -60vh)); pointer-events: none; }
+  .live .name { display: block; position: absolute; z-index: 1; left: 0; right: 0; top: calc(max(18px, env(safe-area-inset-top)) + 88px); margin: 0; text-align: center; font: 900 var(--big)/.86 var(--title); letter-spacing: -.045em; white-space: nowrap; pointer-events: none; }
   [data-on="tower-monster"] { --big: min(15vw, 7.6svh); }
   [data-on="elliot"] { --big: min(21.5vw, 13svh); }
   [data-on="eli5"] { --big: min(30vw, 14svh); }
@@ -132,6 +134,30 @@ html:not(.live) .next { display: none; }
   .links { gap: 6px 14px; }
   .code { font-size: 13px; }
   .next { display: none; }
+}
+
+/* ---- Touch screens ----
+   The body scrolls, one project at a time, so the browser's own bars never move. The band at the top has the colour the browser
+   gives its bar (theme-color), so the two are one whatever the project below. */
+.touch body { background: var(--ink); }
+.touch footer { background: var(--ice); }
+.touch .top { padding-top: max(6px, env(safe-area-inset-top)); padding-bottom: 6px; background: rgb(27 23 64 / .995); color: #fff; } /* not fully opaque: Chrome then cuts a strip off the 3D below */
+.touch #nav a[aria-current="true"] { background: #fff; color: var(--ink); }
+.touch #nav a:not([aria-current="true"]) { background: rgb(255 255 255 / .16); color: #fff; }
+.live.touch { height: 100%; overflow: hidden; }
+.live.touch body { height: 100vh; height: 100dvh; overflow: hidden auto; overscroll-behavior: none; scroll-snap-type: y mandatory; }
+.live.touch #worlds { height: 300vh; height: 300dvh; }
+.live.touch .world { height: 100vh; height: 100dvh; }
+.live.touch .stop { scroll-snap-align: start; scroll-snap-stop: always; }
+.live.touch footer { scroll-snap-align: end; scroll-snap-stop: always; }
+.live.touch .top { position: fixed; }
+@media (max-aspect-ratio: 1/1) {
+  .live.touch h1 { top: calc(max(6px, env(safe-area-inset-top)) + 66px); }
+  .live.touch .name { top: calc(max(6px, env(safe-area-inset-top)) + 97px); }
+  .live.touch #nav { top: calc(100vh - 46px - max(10px, env(safe-area-inset-bottom))); top: calc(100dvh - 46px - max(10px, env(safe-area-inset-bottom))); bottom: auto; transition: opacity .2s, visibility .2s; }
+  .touch.past #nav { opacity: 0; visibility: hidden; }
+  .touch #nav a[aria-current="true"] { background: var(--ink); color: #fff; }
+  .touch #nav a:not([aria-current="true"]) { background: rgb(255 255 255 / .5); color: var(--ink); }
 }
 
 /* ---- Who looks after it ---- */
