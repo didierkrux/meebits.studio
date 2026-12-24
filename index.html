@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <title>🧊 Meebits Studio · Projects starring Meebits</title>
+  <title>Meebits Studio · Projects starring Meebits</title>
   <meta name="description" content="Meebits Studio makes free browser projects starring Meebits, to play and learn: no download, on computers, phones and tablets, alone or with friends." />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://meebits.studio/" />
@@ -34,19 +34,21 @@
   </script>
 </head>
 <body>
-  <main id="world" class="world" data-on="tower-monster">
+  <main id="worlds" data-on="tower-monster">
+  <div id="world" class="world">
     <p class="name" id="name" aria-hidden="true">TOWER<br>MONSTER</p>
     <canvas id="cube" aria-hidden="true"></canvas>
     <div class="bubble" id="bubble" aria-hidden="true"></div>
 
     <header class="top">
       <a class="brand" href="/"><img src="/cube.svg" alt="" width="38" height="38" /> Meebits Studio</a>
+      <nav id="nav" aria-label="Projects"><a href="https://tower.meebits.studio/">Tower Monster</a><a href="https://elliot.meebits.studio/">Elliot</a><a href="https://eli5.meebits.studio/">eli5</a></nav>
       <a class="x" href="https://x.com/meebits_studio" target="_blank" rel="noopener" aria-label="Meebits Studio on X" title="@meebits_studio"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a>
       <div class="lang"><button data-lang="en" lang="en" aria-label="English">EN</button><button data-lang="fr" lang="fr" aria-label="Français">FR</button></div>
     </header>
-    <h1 data-en="Projects starring Meebits" data-fr="Des projets avec des Meebits">Projects starring Meebits</h1>
 
     <div class="projects">
+      <h1 data-en="Projects starring Meebits" data-fr="Des projets avec des Meebits">Projects starring Meebits</h1>
       <article class="say" data-id="tower-monster">
         <a class="cover" href="https://tower.meebits.studio/"><img src="/games/tower-monster.jpg" alt="Tower Monster: three Meebits with weapons face a goblin, a slime and a golem below the Tower" width="1200" height="630" loading="lazy" /></a>
         <div>
@@ -78,7 +80,8 @@
         </div>
       </article>
     </div>
-    <nav id="nav" aria-label="Projects"><a href="https://tower.meebits.studio/">Tower Monster</a><a href="https://elliot.meebits.studio/">Elliot</a><a href="https://eli5.meebits.studio/">eli5</a></nav>
+    <button class="next" id="next" type="button"><span></span><svg viewBox="0 0 24 14" width="24" height="14" aria-hidden="true"><path d="M2 2l10 10L22 2" fill="none" stroke="currentColor" stroke-width="4"/></svg></button>
+  </div>
   </main>
 
   <footer>
@@ -91,31 +94,6 @@
       Meebits models and artwork belong to their holders under the Meebits NFT License. Fan-made, noncommercial projects.</p>
   </footer>
 
-  <script>
-    // English by default; French when chosen, and remembered.
-    const root = document.documentElement, world = document.getElementById("world");
-    const store = { get: () => { try { return localStorage.getItem("meebits-studio-lang"); } catch { return null; } }, set: (l) => { try { localStorage.setItem("meebits-studio-lang", l); } catch {} } };
-    const langs = document.querySelectorAll(".lang button");
-    const apply = (l) => {
-      root.lang = l;
-      document.querySelectorAll("[data-en]").forEach((el) => (el.textContent = el.dataset[l]));
-      langs.forEach((b) => b.setAttribute("aria-pressed", b.dataset.lang === l));
-    };
-    langs.forEach((b) => (b.onclick = () => { store.set(b.dataset.lang); apply(b.dataset.lang); }));
-    apply(store.get() === "fr" ? "fr" : "en");
-
-    // Which project the page is about: its colours, its name behind the cube, its text.
-    const NAMES = { "tower-monster": "TOWER<br>MONSTER", elliot: "ELLIOT", eli5: "ELI5" }, SKY = { "tower-monster": "#6b3fe0", elliot: "#22a7f5", eli5: "#ffb800" };
-    window.setProject = (id) => {
-      world.dataset.on = id;
-      document.getElementById("name").innerHTML = NAMES[id];
-      document.querySelectorAll(".say").forEach((a) => a.classList.toggle("on", a.dataset.id === id));
-      document.querySelectorAll("#nav a").forEach((a, i) => a.setAttribute("aria-current", Object.keys(NAMES)[i] === id));
-      document.querySelector('meta[name="theme-color"]').content = SKY[id];
-    };
-    setProject(NAMES[location.hash.slice(1)] ? location.hash.slice(1) : "tower-monster");
-    // If the 3D cannot start, show the plain cards.
-    if (root.classList.contains("live")) import("/scene.js").catch((e) => { console.warn(e); root.classList.remove("live"); });
-  </script>
+  <script src="/page.js"></script>
 </body>
 </html>

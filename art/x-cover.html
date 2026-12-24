@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<!-- The X cover: a screenshot of this page, 1500 x 500 at twice the size, is x-cover.png. X puts the avatar over the bottom left. -->
+<html lang="en"><head><meta charset="utf-8" /><title>X cover</title>
+<script type="importmap">{ "imports": { "three": "/vendor/three/build/three.module.min.js", "three/addons/": "/vendor/three/addons/" } }</script>
+<style>
+@font-face { font-family: Unbounded; src: url(/fonts/unbounded-900.woff2); font-weight: 900; } @font-face { font-family: Unbounded; src: url(/fonts/unbounded-700.woff2); font-weight: 700; }
+body { margin: 0; width: 1500px; height: 500px; overflow: hidden; position: relative; background: linear-gradient(#6b3fe0, #ff9db0 88%); font-family: Unbounded; color: #fff; }
+canvas { position: absolute; inset: 0; width: 1500px; height: 500px; } b { position: absolute; left: 64px; top: 74px; font-size: 60px; line-height: .98; letter-spacing: -.05em; }
+</style></head><body><b>Projects<br>starring<br>Meebits</b><canvas id="c"></canvas>
+<script type="module">
+import { T, star, sword, iceCube, placeTower, placeClass, placeEth } from "/lib.js";
+await Promise.all(["900 20px Unbounded", "700 20px Unbounded"].map((f) => document.fonts.load(f)));
+const r = new T.WebGLRenderer({ canvas: document.getElementById("c"), antialias: true, alpha: true, preserveDrawingBuffer: true }); r.setPixelRatio(2); r.setSize(1500, 500, false); r.shadowMap.enabled = true; r.shadowMap.type = T.PCFSoftShadowMap;
+const s = new T.Scene(), cam = new T.PerspectiveCamera(17.8, 3, 0.1, 120); cam.setViewOffset(1500, 500, -205, 0, 1500, 500); cam.position.set(0, 7.2, 23.5); cam.lookAt(0, 1.6, 0);
+s.add(new T.HemisphereLight(0xffffff, 0xcfd8ff, 1.9)); const sun = new T.DirectionalLight(0xfff0d8, 2.4); sun.position.set(-4, 9, 8); sun.castShadow = true; sun.shadow.mapSize.setScalar(4096); Object.assign(sun.shadow.camera, { left: -9, right: 9, top: 7, bottom: -5 }); sun.shadow.bias = -0.0006; s.add(sun);
+const ground = new T.Mesh(new T.PlaneGeometry(80, 40), new T.ShadowMaterial({ opacity: 0.2, color: 0x1b1740 })); ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; s.add(ground);
+for (const [i, id, floor, place, x, z, mood] of [[-1, "tower-monster", 0xe9e4f5, placeTower, 0.1, 0.95, "hero"], [0, "elliot", 0x8fdc78, placeClass, -0.95, 0.95, "teach"], [1, "eli5", 0xffdf6b, placeEth, 0.3, 1.05, "think"]]) {
+  const g = new T.Group(), ice = iceCube(floor), p = place({}); g.position.x = i * 5.15; g.rotation.y = -0.42; p.position.y = 0.3; p.scale.setScalar(0.94); g.add(ice.g, p); s.add(g);
+  const k = await star(id); if (!i) k.look.y = 0.2; if (id === "tower-monster") k.hold(sword()); k.mood = mood; k.g.position.set(x, 0.3, z); k.g.scale.setScalar(1.12); k.g.rotation.y = 0.3; g.add(k.g); for (let n = 0; n < 40; n++) k.update(0.05); }
+r.render(s, cam); window.ok = 1;
+</script></body></html>
