@@ -1,286 +1,92 @@
-// The studio in 3D: a block of ice holding the star of one project (the real Meebit model), turning in front of
-// drifting ice cubes that shy away from the pointer. Drag the block to spin it; tap it to break the ice: the star
-// hops free, then the next project freezes in. Without WebGL the page keeps its drawn cube and works the same.
-import * as T from "three";
-import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
-import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
+// The ice cubes on the page: one per project, each holding the project's little world and its star.
+// Tap a cube for snow, drag it to spin it, shake it hard to break the ice, tap the star to hear it.
+import { T, star, sword, iceCube, SIDE, placeTower, placeClass, placeEth } from "/lib.js";
 
-const stage = document.querySelector(".stage"), canvas = document.getElementById("bg");
-const cards = [...document.querySelectorAll(".game[data-star]")];
-const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const $ = (s) => document.querySelector(s), world = $("#world"), canvas = $("#cube"), bubble = $("#bubble");
+const calm = matchMedia("(prefers-reduced-motion: reduce)").matches, xmas = [11, 0].includes(new Date().getMonth());
+const FRONT = -0.5; // the angle the cubes rest at
+let GAP = 8.4; // the distance between two cubes, more on wide screens so the next one stays out of sight
+const PROJECTS = [
+  { id: "tower-monster", floor: 0xe9e4f5, place: placeTower, at: [0.1, 0.95], mood: "hero", says: { en: ["En garde!", "To the top!", "Monsters? Easy."], fr: ["En garde !", "Tout en haut !", "Des monstres ? Facile."] } },
+  { id: "elliot", floor: 0x8fdc78, place: placeClass, at: [-0.95, 0.95], mood: "teach", says: { en: ["Hello!", "Bonjour !", "¡Hola!"], fr: ["Hello!", "Bonjour !", "¡Hola!"] } },
+  { id: "eli5", floor: 0xfff0b0, place: placeEth, at: [0.3, 1.05], mood: "think", says: { en: ["Good question!", "Imagine a big notebook…", "Why? Let me show you."], fr: ["Bonne question !", "Imagine un grand cahier…", "Pourquoi ? Je te montre."] } },
+];
 
-// ---- The words beside the cube follow the star (this part needs no 3D) ----
-const nameEl = document.getElementById("star-name"), goEl = document.getElementById("star-go"), dots = document.getElementById("star-dots");
-let star = 0;
-const show = (i) => {
-  star = (i + cards.length) % cards.length;
-  const card = cards[star], play = card.querySelector(".play");
-  nameEl.textContent = card.querySelector("h2").textContent;
-  goEl.href = play.href;
-  goEl.dataset.en = play.dataset.en;
-  goEl.dataset.fr = play.dataset.fr;
-  goEl.textContent = play.dataset[document.documentElement.lang] || play.dataset.en;
-  [...dots.children].forEach((d, n) => d.classList.toggle("on", n === star));
-};
-cards.forEach((card, i) => {
-  const d = document.createElement("button");
-  d.type = "button";
-  d.setAttribute("aria-label", card.querySelector("h2").textContent);
-  d.onclick = () => go(i);
-  dots.append(d);
+const r = new T.WebGLRenderer({ canvas, antialias: true, alpha: true }); r.shadowMap.enabled = true; r.shadowMap.type = T.PCFSoftShadowMap;
+let ratio = Math.min(devicePixelRatio, 2);
+const s = new T.Scene(), cam = new T.PerspectiveCamera(24, 1, 0.1, 90);
+s.add(new T.HemisphereLight(0xffffff, 0xcfd8ff, 1.9));
+const sun = new T.DirectionalLight(0xfff0d8, 2.4); sun.castShadow = true; sun.shadow.mapSize.setScalar(2048); Object.assign(sun.shadow.camera, { left: -5, right: 5, top: 6, bottom: -4 }); sun.shadow.bias = -0.0006; s.add(sun, sun.target);
+const ground = new T.Mesh(new T.PlaneGeometry(80, 40), new T.ShadowMaterial({ opacity: 0.2, color: 0x1b1740 })); ground.rotation.x = -Math.PI / 2; ground.position.y = -0.01; ground.receiveShadow = true; s.add(ground);
+await Promise.all(["900 20px Unbounded", "700 20px Unbounded"].map((f) => document.fonts.load(f).catch(() => 0)));
+
+// ---- Build ----
+const iceM = new T.MeshStandardMaterial({ color: 0xe2f6ff, transparent: true, opacity: 0.72, roughness: 0.05, flatShading: true });
+const cubes = PROJECTS.map((p, i) => {
+  const g = new T.Group(), body = new T.Group(), ice = iceCube(p.floor), place = p.place({ xmas }); g.position.x = i * GAP; g.add(body); body.add(ice.g);
+  place.position.y = 0.3; place.scale.setScalar(0.94); body.add(place); s.add(g);
+  const shards = Array.from({ length: 34 }, () => { const m = new T.Mesh(new T.TetrahedronGeometry(0.16 + Math.random() * 0.3), iceM); m.visible = false; m.castShadow = true; m.userData.v = new T.Vector3(); g.add(m); return m; });
+  return { ...p, g, body, ice, place, shards, k: null, yaw: FRONT, to: FRONT, energy: 0, broke: 0, glad: 0, grow: 1, freed: false, line: 0, pop: 0, home: new T.Vector3(p.at[0], 0.3, p.at[1]) };
 });
-let go = (i) => show(i); // replaced below when the 3D scene runs
-show(0);
+const join = async (c) => { const k = await star(c.id); if (c.id === "tower-monster") k.hold(sword()); k.mood = c.mood; k.g.position.copy(c.home); k.g.scale.setScalar(calm ? 1 : 0.001); c.body.add(k.g);
+  k.hit = new T.Mesh(new T.BoxGeometry(0.9, 1.7, 0.8), new T.MeshBasicMaterial({ visible: false })); k.hit.position.y = 0.8; k.g.add(k.hit); for (let n = 0; n < 30; n++) k.update(0.05); c.k = k; };
+// Every flake of the page-wide storm that rewards freeing all three stars
+const STORM = 420, storm = new T.InstancedMesh(new T.BoxGeometry(0.09, 0.09, 0.09), new T.MeshBasicMaterial({ color: 0xffffff }), STORM), drops = Array.from({ length: STORM }, () => new T.Vector3((Math.random() - 0.5) * 18, Math.random() * 11 - 2, Math.random() * 9 - 4)); storm.frustumCulled = false; storm.visible = false; s.add(storm);
 
-const start = () => {
-  const renderer = new T.WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: "low-power" });
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
-  const scene = new T.Scene(), cam = new T.PerspectiveCamera(40, 1, 0.1, 80);
-  cam.position.z = 10;
-  scene.add(new T.HemisphereLight(0xffffff, 0x6f8fc8, 2.1));
-  const sun = new T.DirectionalLight(0xffffff, 1.7);
-  sun.position.set(-3, 5, 6);
-  scene.add(sun);
-  let W = 1, H = 1, unit = 1; // unit: one CSS pixel in world units, at the depth of the cube
-  const resize = () => {
-    W = innerWidth;
-    H = innerHeight;
-    renderer.setSize(W, H, false);
-    cam.aspect = W / H;
-    cam.updateProjectionMatrix();
-    unit = (2 * cam.position.z * Math.tan(T.MathUtils.degToRad(cam.fov / 2))) / H;
-  };
-  addEventListener("resize", resize);
-  resize();
+// ---- Moving between projects ----
+let cur = 0, x = 0, t = 0, blizzard = 0, talk = 0;
+const nav = [...document.querySelectorAll("#nav a")], says = [...document.querySelectorAll(".say")];
+const show = (i, jump) => { cur = (i + PROJECTS.length) % PROJECTS.length; const id = PROJECTS[cur].id; if (jump || calm) x = cur * GAP; hush(); window.setProject(id); };
+nav.forEach((a, i) => a.addEventListener("click", (e) => { e.preventDefault(); show(i); history.replaceState(null, "", "#" + PROJECTS[i].id); }));
+addEventListener("keydown", (e) => { if (e.altKey || e.ctrlKey || e.metaKey) return; if (e.key === "ArrowRight") show(cur + 1); if (e.key === "ArrowLeft") show(cur - 1); });
+addEventListener("hashchange", () => { const i = PROJECTS.findIndex((p) => "#" + p.id === location.hash); if (i >= 0) show(i); });
+const first = PROJECTS.findIndex((p) => "#" + p.id === location.hash); show(Math.max(0, first), true);
 
-  // ---- Ice ----
-  const ice = (opacity) => new T.MeshStandardMaterial({ color: 0xbfe6ff, emissive: 0x2a6fb8, emissiveIntensity: 0.35, roughness: 0.15, transparent: true, opacity, depthWrite: false });
-  const box = new T.BoxGeometry(1, 1, 1);
+// ---- Playing with the cube ----
+const speak = (c) => { const L = c.says[document.documentElement.lang] ?? c.says.en; bubble.textContent = L[c.line++ % L.length]; bubble.classList.add("on"); talk = 2.4; };
+function hush() { talk = 0; bubble.classList.remove("on"); }
+const shake = (n = 1) => { const c = cubes[cur]; if (c.broke) { c.glad = 1; return; } c.energy += n; c.ice.stir(Math.min(1, 0.55 + n * 0.45)); if (c.energy > 3.2) crackOpen(c); };
+const crackOpen = (c) => { c.broke = 7; c.energy = 0; c.freed = true; for (const m of c.shards) { m.visible = true; m.position.set((Math.random() - 0.5) * SIDE, Math.random() * SIDE, (Math.random() - 0.5) * SIDE); m.userData.v.set(m.position.x * 1.7, 1.5 + Math.random() * 2.5, m.position.z * 1.4 + 1); } if (c.k) speak(c);
+  if (cubes.every((q) => q.freed)) { blizzard = 14; cubes.forEach((q) => (q.freed = false)); } };
+const ray = new T.Raycaster(), ptr = new T.Vector2(0, 0); let drag = null, over = false;
+const aim = (e) => { const b = canvas.getBoundingClientRect(); ptr.set(((e.clientX - b.left) / b.width) * 2 - 1, 1 - ((e.clientY - b.top) / b.height) * 2); ray.setFromCamera(ptr, cam); const c = cubes[cur]; if (c.k && ray.intersectObject(c.k.hit).length) return "star"; const box = new T.Box3(new T.Vector3(c.g.position.x - 2.1, 0, -2.1), new T.Vector3(c.g.position.x + 2.1, SIDE, 2.1)); return ray.ray.intersectsBox(box) ? "cube" : ""; };
+canvas.addEventListener("pointerdown", (e) => { const on = aim(e); drag = { on, x0: e.clientX, x: e.clientX, far: 0, dir: 0, turns: 0, time: e.timeStamp, touch: e.pointerType !== "mouse" }; });
+addEventListener("pointermove", (e) => {
+  if (!drag) { if (e.pointerType === "mouse") { const on = e.target === canvas ? aim(e) : ""; canvas.style.cursor = on === "star" ? "pointer" : on ? "grab" : ""; if (on && !over) cubes[cur].energy = Math.max(cubes[cur].energy, 0.35); over = !!on; ptr.set((e.clientX / innerWidth) * 2 - 1, 1 - (e.clientY / innerHeight) * 2); } return; }
+  const d = e.clientX - drag.x; if (Math.abs(d) > 4) { const dir = Math.sign(d); if (drag.dir && dir !== drag.dir) { drag.turns++; if (drag.on) shake(0.6); } drag.dir = dir; } if (Math.abs(d) < 1) return; drag.x = e.clientX; drag.far += Math.abs(d); if (drag.on) { cubes[cur].to += d * 0.009; canvas.style.cursor = "grabbing"; } });
+const drop = (e) => { if (!drag) return; const c = cubes[cur], net = e.clientX - drag.x0, d = drag; drag = null; canvas.style.cursor = ""; c.to = FRONT + Math.round((c.to - FRONT) / (2 * Math.PI)) * 2 * Math.PI; if (e.type === "pointercancel") return;
+  if (d.far < 8) { if (d.on === "star") { c.glad = 1.6; speak(c); } else if (d.on) shake(1); } else if (d.touch && !d.turns && Math.abs(net) > 55 && e.timeStamp - d.time < 900) show(cur + (net < 0 ? 1 : -1)); };
+addEventListener("pointerup", drop); addEventListener("pointercancel", drop);
+// Phones that allow it without asking: shake the phone, shake the cube
+if (window.DeviceMotionEvent && !DeviceMotionEvent.requestPermission && !calm) { let last = 0; addEventListener("devicemotion", (e) => { const a = e.acceleration; if (!a || performance.now() - last < 160) return; if (Math.hypot(a.x, a.y, a.z) > 15) { last = performance.now(); shake(0.6); } }); }
 
-  // The drifting cubes of the background.
-  const N = innerWidth < 700 ? 34 : 64;
-  const drift = new T.InstancedMesh(box, ice(0.2), N);
-  const bits = Array.from({ length: N }, (_, i) => ({
-    p: new T.Vector3((Math.random() - 0.5) * 22, (Math.random() - 0.5) * 16, -9 + Math.random() * 9.5),
-    v: new T.Vector3(), r: new T.Euler(Math.random() * 6, Math.random() * 6, 0), s: 0.14 + Math.random() * Math.random() * 0.7,
-    up: 0.08 + Math.random() * 0.22, spin: (Math.random() - 0.5) * 0.6, i,
-  }));
-  scene.add(drift);
+// ---- Fitting the screen: tall screens stack the name, the cube and the text; wide ones put the text beside the cube ----
+let tall = false, dist = 14; const size = () => { const w = world.clientWidth, h = world.clientHeight, a = w / h, F = 2 * Math.tan((12 * Math.PI) / 180); r.setPixelRatio(ratio); r.setSize(w, h, false); cam.aspect = a; tall = a < 1;
+  if (tall) { // the cube takes the room left between the name (two lines at most) and the longest text
+    const top = $("#name").offsetTop + 1.72 * Math.min(0.15 * w, 0.076 * h) - 8, bottom = Math.min(...says.map((el) => el.offsetTop)), unit = Math.min(w / 5.3, Math.max(150, bottom - top) / 5.15);
+    dist = h / unit / F; cam.setViewOffset(w, h, 0, h / 2 - (top + bottom) / 2, w, h); } else { dist = Math.max(14.2, 2.5 / Math.max(0.1, 0.56 - (h < 520 ? 270 : 345) / w) / (F * a)); cam.setViewOffset(w, h, -0.06 * w, 0, w, h); } cam.updateProjectionMatrix();
+  const was = GAP; GAP = Math.max(8.4, dist * F * a * 0.62 + 3.2); x *= GAP / was; cubes.forEach((c, i) => (c.g.position.x = i * GAP)); };
+addEventListener("resize", size); size(); new MutationObserver(size).observe(document.documentElement, { attributeFilter: ["lang"] });
 
-  // The block of ice, and the star inside it.
-  const block = new T.Group(), shell = new T.Group(), holder = new T.Group();
-  const walls = new T.Mesh(box, ice(0.3));
-  const inner = new T.Mesh(box, new T.MeshBasicMaterial({ color: 0x8fd6ff, transparent: true, opacity: 0.1, side: T.BackSide, depthWrite: false }));
-  const edges = new T.LineSegments(new T.EdgesGeometry(box), new T.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.85 }));
-  walls.renderOrder = 2;
-  edges.renderOrder = 3;
-  shell.add(inner, walls, edges);
-  block.add(holder, shell);
-  scene.add(block);
-  const shards = Array.from({ length: 44 }, () => {
-    const m = new T.Mesh(box, ice(0.6));
-    m.visible = false;
-    scene.add(m);
-    return { m, v: new T.Vector3(), w: new T.Vector3(), life: 0 };
-  });
-
-  // ---- The stars: each project's own Meebit, arms lowered from the T-pose ----
-  const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
-  const models = new Map();
-  const load = (i) => {
-    if (!models.has(i)) {
-      models.set(i, loader.loadAsync(`/models/${cards[i].dataset.star}.glb`).then((g) => {
-        const m = g.scene;
-        m.updateMatrixWorld(true);
-        // Whatever the skeleton, each arm is turned until it hangs down, a little away from the body.
-        for (const side of ["l", "r"]) {
-          const arm = m.getObjectByName(`upperarm_${side}`), fore = m.getObjectByName(`lowerarm_${side}`);
-          if (!arm || !fore) continue;
-          const a = arm.getWorldPosition(new T.Vector3()), dir = fore.getWorldPosition(new T.Vector3()).sub(a).normalize();
-          const out = Math.sign(a.x) || (side === "l" ? 1 : -1);
-          const turn = new T.Quaternion().setFromUnitVectors(dir, new T.Vector3(out * 0.22, -1, 0.05).normalize());
-          const world = arm.getWorldQuaternion(new T.Quaternion()), parent = arm.parent.getWorldQuaternion(new T.Quaternion());
-          arm.quaternion.copy(parent.invert().multiply(turn).multiply(world));
-          arm.updateMatrixWorld(true);
-        }
-        m.updateMatrixWorld(true);
-        const b = new T.Box3().setFromObject(m), size = b.getSize(new T.Vector3()), mid = b.getCenter(new T.Vector3());
-        const k = 0.86 / size.y, wrap = new T.Group();
-        m.position.set(-mid.x * k, -b.min.y * k - 0.46, -mid.z * k);
-        m.scale.setScalar(k);
-        wrap.add(m);
-        return wrap;
-      }));
-    }
-    return models.get(i);
-  };
-  let shown = null;
-  const put = async (i) => {
-    const m = await load(i).catch(() => null);
-    if (i !== star) return;
-    if (shown) holder.remove(shown);
-    shown = m;
-    if (m) holder.add(m);
-    load((i + 1) % cards.length).catch(() => null); // the next one, ready in advance
-  };
-
-  // ---- What the block is doing ----
-  let phase = "in", clock = 0, idle = 0, free = false, yaw = -0.5, pitch = 0.3, spinV = 0, pitchV = 0, hop = 0;
-  const next = (i) => {
-    if (phase === "out") return;
-    phase = "out";
-    clock = 0;
-    pending = i;
-  };
-  let pending = 0;
-  go = (i) => i !== star && next(i);
-  const shatter = () => {
-    if (free || phase !== "idle") return;
-    free = true;
-    clock = 0;
-    hop = 0;
-    shell.visible = false;
-    const s = block.scale.x;
-    for (const sh of shards) {
-      const d = new T.Vector3(Math.random() - 0.5, Math.random() - 0.5, Math.random() - 0.5).normalize();
-      sh.m.position.copy(block.position).addScaledVector(d, s * 0.45);
-      sh.m.scale.setScalar(s * (0.06 + Math.random() * 0.16));
-      sh.v.copy(d).multiplyScalar(s * (1.2 + Math.random() * 2.2));
-      sh.v.y += s * 1.2;
-      sh.w.set(Math.random() * 8 - 4, Math.random() * 8 - 4, Math.random() * 8 - 4);
-      sh.life = 1.1 + Math.random() * 0.6;
-      sh.m.visible = true;
-    }
-  };
-
-  // ---- Pointer: drag to spin, tap to break, and the drifting cubes move out of the way ----
-  const ptr = new T.Vector2(9, 9), ray = new T.Raycaster();
-  let lean = new T.Vector2(), down = null;
-  addEventListener("pointermove", (e) => {
-    ptr.set((e.clientX / W) * 2 - 1, 1 - (e.clientY / H) * 2);
-    if (down) {
-      const dx = e.clientX - down.x, dy = e.clientY - down.y;
-      if (Math.abs(dx) + Math.abs(dy) > 6) down.moved = true;
-      if (down.moved) {
-        spinV = (e.clientX - down.lx) * 0.9;
-        pitchV = (e.clientY - down.ly) * 0.5;
-        yaw += (e.clientX - down.lx) * 0.012;
-        pitch = T.MathUtils.clamp(pitch + (e.clientY - down.ly) * 0.008, -0.5, 0.9);
-      }
-      down.lx = e.clientX;
-      down.ly = e.clientY;
-    }
-  });
-  stage.addEventListener("pointerdown", (e) => {
-    down = { x: e.clientX, y: e.clientY, lx: e.clientX, ly: e.clientY, moved: false };
-    idle = 0;
-  });
-  addEventListener("pointerup", () => {
-    if (down && !down.moved) shatter();
-    down = null;
-  });
-  addEventListener("pointercancel", () => (down = null));
-  stage.addEventListener("keydown", (e) => (e.key === "Enter" || e.key === " ") && (e.preventDefault(), shatter()));
-
-  const tmp = new T.Object3D(), at = new T.Vector3();
-  let last = performance.now(), t = 0;
-  const frame = (now) => {
-    requestAnimationFrame(frame);
-    if (document.hidden) return (last = now);
-    const dt = Math.min(0.05, (now - last) / 1000);
-    last = now;
-    t += dt;
-
-    // The block sits where the page puts it, and scrolls with it.
-    const r = stage.getBoundingClientRect();
-    const size = Math.min(r.width, r.height) * 0.62 * unit;
-    block.position.set((r.left + r.width / 2 - W / 2) * unit, (H / 2 - (r.top + r.height / 2)) * unit + Math.sin(t * 1.1) * 0.06, 0);
-    block.visible = r.bottom > -80 && r.top < H + 80;
-
-    clock += dt;
-    let scale = 1;
-    if (phase === "out") {
-      scale = Math.max(0, 1 - clock / 0.32);
-      if (clock >= 0.32) {
-        show(pending);
-        free = false;
-        shell.visible = true;
-        holder.clear();
-        shown = null;
-        void put(star);
-        phase = "in";
-        clock = 0;
-      }
-    } else if (phase === "in") {
-      const k = Math.min(1, clock / 0.5);
-      scale = 1 - Math.pow(1 - k, 3) + Math.sin(k * Math.PI) * 0.08; // freezes in with a little bounce
-      if (k >= 1) (phase = "idle"), (clock = 0), (idle = 0);
-    } else if (free) {
-      hop += dt;
-      if (clock > 3.4) next(star + 1); // the star has had its moment
-    } else if (!down) {
-      idle += dt;
-      if (idle > 8 && !still) next(star + 1);
-    }
-    lean.lerp(ptr.x > 5 ? new T.Vector2() : ptr, 0.05);
-    if (!down) {
-      yaw += dt * (0.35 + spinV * 0.02);
-      spinV *= 0.94;
-    }
-    block.rotation.set(pitch - lean.y * 0.18, yaw + lean.x * 0.35, 0);
-    block.scale.setScalar(size * scale);
-    holder.position.y = free ? Math.abs(Math.sin(hop * 5)) * 0.22 * Math.max(0, 1 - hop / 3.4) : 0;
-    holder.rotation.y = free ? Math.min(1, hop / 0.8) * Math.PI * 2 - yaw * Math.min(1, hop / 0.8) : 0;
-
-    for (const sh of shards) {
-      if (!sh.m.visible) continue;
-      sh.life -= dt;
-      sh.v.y -= 6 * dt * block.scale.x;
-      sh.m.position.addScaledVector(sh.v, dt);
-      sh.m.rotation.x += sh.w.x * dt;
-      sh.m.rotation.y += sh.w.y * dt;
-      sh.m.scale.multiplyScalar(1 - dt * 0.9);
-      if (sh.life <= 0) sh.m.visible = false;
-    }
-
-    // The drifting cubes: up and round, a little faster past the pointer.
-    ray.setFromCamera(ptr, cam);
-    const shift = scrollY * unit * 0.25;
-    for (const b of bits) {
-      if (!still) {
-        b.p.y += b.up * dt;
-        if (b.p.y > 9) (b.p.y = -9), (b.p.x = (Math.random() - 0.5) * 22);
-        b.r.x += b.spin * dt;
-        b.r.y += b.spin * 0.7 * dt;
-      }
-      ray.ray.at((cam.position.z - b.p.z) / Math.max(0.2, -ray.ray.direction.z), at);
-      at.y -= shift;
-      const dx = b.p.x - at.x, dy = b.p.y - at.y, d2 = dx * dx + dy * dy;
-      if (d2 < 3.2 && ptr.x < 5) {
-        const push = (1 - d2 / 3.2) * 9 * dt;
-        b.v.x += (dx / Math.sqrt(d2 + 0.01)) * push;
-        b.v.y += (dy / Math.sqrt(d2 + 0.01)) * push;
-      }
-      b.p.addScaledVector(b.v, dt);
-      b.v.multiplyScalar(1 - 2.2 * dt);
-      tmp.position.set(b.p.x, b.p.y + shift, b.p.z);
-      tmp.rotation.copy(b.r);
-      tmp.scale.setScalar(b.s);
-      tmp.updateMatrix();
-      drift.setMatrixAt(b.i, tmp.matrix);
-    }
-    drift.instanceMatrix.needsUpdate = true;
-    renderer.render(scene, cam);
-  };
-  void put(0);
-  document.documentElement.classList.add("three");
-  requestAnimationFrame(frame);
-};
-
-try {
-  start();
-} catch {
-  // No WebGL here: the drawn cube stays, and the projects take turns beside it.
-  if (!still) setInterval(() => show(star + 1), 7000);
-  stage.addEventListener("click", () => show(star + 1));
+// ---- Every frame ----
+const M = new T.Matrix4(), v = new T.Vector3(), goal = new T.Vector3();
+function tick(dt) {
+  t += dt; const e = 1 - Math.exp(-dt * 5); x += (cur * GAP - x) * e; const ty = tall ? 1.72 : 1.55; cam.position.set(x, ty + dist * 0.255, dist * 0.967); cam.lookAt(x, ty, 0); sun.position.set(x - 4, 9, 8); sun.target.position.set(x, 0, 0);
+  cubes.forEach((c, i) => { c.g.visible = Math.abs(i * GAP - x) < GAP * 1.2; if (!c.g.visible) return;
+    c.energy = Math.max(0, c.energy - dt * 0.5); c.glad = Math.max(0, c.glad - dt); const was = c.broke; c.broke = Math.max(0, c.broke - dt); if (was && !c.broke) c.grow = 0; c.grow = Math.min(1, c.grow + dt * 1.6);
+    c.yaw += (c.to - c.yaw) * (1 - Math.exp(-dt * 7)); c.body.rotation.y = c.yaw + (calm ? 0 : Math.sin(t * 0.6 + i) * 0.05 + (drag ? 0 : ptr.x * 0.1)); const j = c.broke || calm ? 0 : Math.min(1, c.energy) * 0.045; c.body.position.set(Math.sin(t * 43) * j, 0, Math.cos(t * 37) * j);
+    c.ice.shell.visible = !c.broke; c.ice.shell.scale.y = 0.02 + 0.98 * (1 - Math.pow(1 - c.grow, 3)); c.ice.crack.opacity = T.MathUtils.clamp((c.energy - 1.3) / 1.7, 0, 0.9); c.ice.update(dt);
+    if (c.k) { const k = c.k, out = c.broke > 0.8; c.pop = Math.min(1, c.pop + dt * 2.2); if (!calm) k.g.scale.setScalar(Math.max(0.001, 1 - Math.pow(1 - c.pop, 3))); goal.set(c.home.x + (out ? 0.3 : 0), out ? 0 : c.home.y, c.home.z + (out ? 1.5 : 0)); k.g.position.lerp(goal, e); k.mood = c.broke || blizzard ? "dance" : c.glad || c.energy > 0.7 ? "cheer" : c.mood; k.look.y = T.MathUtils.clamp(ptr.x * 0.6 - c.yaw * 0.4, -0.7, 0.7); k.look.x = -ptr.y * 0.15; if (!calm || c.broke || c.glad || c.energy > 0.7) k.update(dt); }
+    for (const m of c.shards) if (m.visible) { const u = m.userData.v; u.y -= dt * 7; m.position.addScaledVector(u, dt); if (m.position.y < 0.12) { m.position.y = 0.12; u.multiplyScalar(0.3); u.y = 0; } else { m.rotation.x += dt * 4; m.rotation.z += dt * 3; } m.scale.setScalar(Math.min(1, c.broke)); if (!c.broke) m.visible = false; }
+    if (!calm) { c.place.userData.hop?.forEach((h, q) => (h.position.y = Math.abs(Math.sin(t * (c.broke ? 6 : 3) + q)) * (c.broke ? 0.2 : 0.09))); if (c.place.userData.spin) c.place.userData.spin.rotation.y = t * (c.broke ? 4 : 0.8); } });
+  blizzard = Math.max(0, blizzard - dt); storm.visible = blizzard > 0; if (storm.visible) { drops.forEach((d, n) => { d.y -= dt * (1.4 + (n % 5) * 0.3); d.x += Math.sin(t + n) * dt * 0.5; if (d.y < -2) d.y += 11; M.identity().setPosition(d.x + x, d.y, d.z); storm.setMatrixAt(n, M); }); storm.instanceMatrix.needsUpdate = true; }
+  if (talk) { talk = Math.max(0, talk - dt); if (!talk) hush(); const c = cubes[cur]; if (c.k) { c.k.g.getWorldPosition(v); v.y += 1.95; v.project(cam); bubble.style.transform = `translate(-50%, -100%) translate(${((v.x + 1) / 2) * world.clientWidth}px, ${((1 - v.y) / 2) * world.clientHeight}px)`; } }
+  r.render(s, cam);
 }
+let last = performance.now(), slow = 0, seen = true; new IntersectionObserver((e) => (seen = e[0].isIntersecting)).observe(world);
+const loop = (now) => { requestAnimationFrame(loop); const gap = (now - last) / 1000; last = now; if (!seen || window.still) return; slow = gap > 0.045 && gap < 0.5 ? slow + 1 : Math.max(0, slow - 0.5); if (slow > 45 && ratio > 1) { ratio = Math.max(1, ratio * 0.7); slow = 0; size(); } tick(Math.min(0.05, gap)); };
+
+await join(cubes[cur]); tick(0.016); document.documentElement.classList.add("ready"); requestAnimationFrame(loop);
+window.studio = { show, shake, tick, cubes }; // for the curious, and for tests
+await Promise.all(cubes.filter((c) => !c.k).map(join));
+window.studio.ready = true;

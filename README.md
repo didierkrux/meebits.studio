@@ -5,16 +5,27 @@ The home page of Meebits Studio: browser projects starring Meebits. A plain stat
 
 ## Brand
 
-The studio's mark is a plain ice cube seen from a corner, with a Meebit's two eyes looking out (`cube.svg`, also the favicon): every project comes "fresh out of the ice". Deep navy, ice blues and white frost, with amber for what you press; titles in Bungee (SIL Open Font License, `fonts/`). The cube at the top of the page is plain CSS 3D and turns towards the pointer; project cards are frosted and thaw on hover. The share picture `og.jpg` is a 1200 x 630 screenshot of `art/og.html`.
+Every project is a small world inside a cube of ice, and the page takes the colours of the one you look at: violet to
+pink for Tower Monster, sky blue for Elliot, yellow for eli5. White and ink (`#1b1740`) carry the words. Titles are in
+Unbounded, text in Figtree (both SIL Open Font License, `fonts/`). The mark is a plain ice cube seen from a corner, with
+a Meebit's two eyes looking out (`cube.svg`, also the favicon). The share picture `og.jpg` (1200 x 630) and the app icon
+`icon-180.png` are screenshots of `art/og.html` and `art/icon.html`; after changing `og.jpg`, raise the number after
+`og.jpg?v=` in `index.html` so social networks fetch it again.
 
-## The 3D scene
+## The page
 
-`scene.js` (three.js, vendored in `vendor/three`, MIT) draws a block of ice holding the star of one project: the
-project's own Meebit model (`models/<project>.glb`), arms lowered from the T-pose. Drag the block to spin it; tap it to
-break the ice, and the star hops free before the next project freezes in. The name and button beside it follow the
-star. Behind the page, ice cubes drift up and move away from the pointer. A project joins the rotation with
-`data-star="<name>"` on its card and a model of that name. Without WebGL the drawn CSS cube stays (`star.png` inside),
-and people who prefer less motion get no drifting and no automatic rotation.
+- `index.html`: all the words, in English and French (`data-en`, `data-fr`), one `.say` block per project.
+- `lib.js` (three.js, vendored in `vendor/three`, MIT): the pieces. `star()` loads a project's own Meebit
+  (`models/<project>.glb`) and moves it by its joints; `iceCube()` is the cube; `placeTower()`, `placeClass()` and
+  `placeEth()` are the worlds.
+- `scene.js`: the cubes on the page and what you can do with them. Drag to spin, swipe (or use the arrow keys) to change
+  project, tap for snow, tap the star and it talks. Shake a cube hard, or tap it several times, and the ice cracks, then
+  breaks: the star steps out and dances. Free all three for a snowstorm. On Android, shaking the phone works too.
+- Tower Monster's garland and Christmas tree lights come out in December and January.
+- `https://meebits.studio/#elliot` opens straight on a project.
+
+Without WebGL 2, or if the 3D cannot start, the same words show as plain cards with the pictures in `games/`. People who
+prefer less motion get still cubes. If a device draws slowly, the scene lowers its resolution by itself.
 
 ## Projects
 
@@ -25,7 +36,9 @@ and people who prefer less motion get no drifting and no automatic rotation.
 | eli5 (Ethereum, explained simply) | https://eli5.meebits.studio | [didierkrux/eli5](https://github.com/didierkrux/eli5) |
 
 Each project has its own subdomain (`<project>.meebits.studio`), and this page only links to them. Tower Monster
-is its own Vercel project. Elliot needs its own always-on server: see its README. To add a project: add a card in `index.html` and its picture in `games/`.
+is its own Vercel project. Elliot needs its own always-on server: see its README. To add a project:
+add its `.say` block and its name in `#nav`, its colours at the top of `style.css`, its entry in `NAMES` and `SKY`
+(`index.html`), its picture in `games/`, its Meebit in `models/`, and its world in `lib.js` and `PROJECTS` (`scene.js`).
 
 ## Hosting on Vercel
 

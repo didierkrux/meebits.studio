@@ -11,113 +11,74 @@
   <meta property="og:description" content="Free browser projects starring Meebits: play and learn with no download, on computers, phones and tablets, alone or with friends." />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
-  <meta property="og:image:alt" content="An ice cube with a Meebit frozen inside, next to the words Meebits Studio" />
-  <meta property="og:image" content="https://meebits.studio/og.jpg" />
+  <meta property="og:image:alt" content="Three Meebits in a cube of ice: a swordfighter, Elliot the elephant and Eli in a suit, next to the words Meebits Studio" />
+  <meta property="og:image" content="https://meebits.studio/og.jpg?v=10" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:site" content="@meebits_studio" />
   <meta name="twitter:title" content="Meebits Studio · Projects starring Meebits" />
   <meta name="twitter:description" content="Free browser projects starring Meebits. Play and learn with no download, alone or with friends." />
-  <meta name="twitter:image" content="https://meebits.studio/og.jpg" />
-  <meta name="theme-color" content="#0b1730" />
+  <meta name="twitter:image" content="https://meebits.studio/og.jpg?v=10" />
+  <meta name="theme-color" content="#6b3fe0" />
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-  <link rel="preload" href="/fonts/bungee.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="apple-touch-icon" href="/icon-180.png" />
+  <link rel="preload" href="/fonts/unbounded-900.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="/fonts/figtree-500.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="stylesheet" href="/style.css" />
   <script type="importmap">{ "imports": { "three": "/vendor/three/build/three.module.min.js", "three/addons/": "/vendor/three/addons/" } }</script>
+  <script>
+    // "live" turns on the 3D page; without it, the same projects show as plain cards with their pictures.
+    try {
+      const c = document.createElement("canvas");
+      if (HTMLScriptElement.supports && HTMLScriptElement.supports("importmap") && c.getContext("webgl2")) document.documentElement.classList.add("live");
+    } catch {}
+  </script>
 </head>
 <body>
-  <canvas id="bg" aria-hidden="true"></canvas>
-  <header class="top">
-    <a class="brand" href="/"><img src="/cube.svg" alt="" width="38" height="38" /> Meebits Studio</a>
-    <a class="x" href="https://x.com/meebits_studio" target="_blank" rel="noopener" aria-label="Meebits Studio on X" title="@meebits_studio"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a>
-    <div class="lang"><button data-lang="en">EN</button><button data-lang="fr">FR</button></div>
-  </header>
+  <main id="world" class="world" data-on="tower-monster">
+    <p class="name" id="name" aria-hidden="true">TOWER<br>MONSTER</p>
+    <canvas id="cube" aria-hidden="true"></canvas>
+    <div class="bubble" id="bubble" aria-hidden="true"></div>
 
-  <main>
-    <section class="hero">
-      <div class="stage" role="button" tabindex="0" aria-label="Break the ice: free this star and see the next project">
-        <div class="cube">
-          <img class="inside" src="/star.png" alt="" />
-          <i class="f front"></i><i class="f back"></i><i class="f left"></i><i class="f right"></i><i class="f top"></i><i class="f bottom"></i>
-        </div>
-        <div class="puddle"></div>
-      </div>
-      <div class="pitch">
-        <h1 data-en="Projects starring Meebits" data-fr="Des projets avec des Meebits">Projects starring Meebits</h1>
-        <p data-en="Fresh out of the ice: play and learn for free in your browser. No download, on computers, phones and tablets, alone or with friends."
-           data-fr="Tout juste sortis de la glace : joue et apprends gratuitement dans ton navigateur. Rien à installer, sur ordinateur, téléphone et tablette, seul ou entre amis.">
-          Fresh out of the ice: play and learn for free in your browser. No download, on computers, phones and tablets, alone or with friends.</p>
-        <div class="now">
-          <span class="tag" data-en="In the ice right now" data-fr="Dans la glace en ce moment">In the ice right now</span>
-          <strong id="star-name">Tower Monster</strong>
-          <div class="row"><a class="play" id="star-go" href="https://tower.meebits.studio/">▶ Play Tower Monster</a><div id="star-dots" class="dots"></div></div>
-        </div>
-        <p class="hint"><span data-en="Tap the cube to break the ice, drag it to spin it." data-fr="Touche le cube pour briser la glace, fais-le glisser pour le tourner.">Tap the cube to break the ice, drag it to spin it.</span>
-          <a class="more" href="#projects" data-en="All projects ↓" data-fr="Tous les projets ↓">All projects ↓</a></p>
-      </div>
-    </section>
+    <header class="top">
+      <a class="brand" href="/"><img src="/cube.svg" alt="" width="38" height="38" /> Meebits Studio</a>
+      <a class="x" href="https://x.com/meebits_studio" target="_blank" rel="noopener" aria-label="Meebits Studio on X" title="@meebits_studio"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a>
+      <div class="lang"><button data-lang="en" lang="en" aria-label="English">EN</button><button data-lang="fr" lang="fr" aria-label="Français">FR</button></div>
+    </header>
+    <h1 data-en="Projects starring Meebits" data-fr="Des projets avec des Meebits">Projects starring Meebits</h1>
 
-    <div class="drips" aria-hidden="true"></div>
-
-    <section class="games" id="projects" aria-label="Projects">
-      <article class="game featured" data-star="tower-monster">
-        <a class="cover" href="https://tower.meebits.studio/">
-          <img src="/games/tower-monster.jpg" alt="Tower Monster: three Meebits with weapons face a goblin, a slime and a golem below the Tower" width="1200" height="630" />
-        </a>
-        <div class="info">
+    <div class="projects">
+      <article class="say" data-id="tower-monster">
+        <a class="cover" href="https://tower.meebits.studio/"><img src="/games/tower-monster.jpg" alt="Tower Monster: three Meebits with weapons face a goblin, a slime and a golem below the Tower" width="1200" height="630" loading="lazy" /></a>
+        <div>
           <h2>Tower Monster</h2>
-          <p data-en="Gear up in Monster Village, then climb the Tower room by room, level after level. Beat the guardians on Earth to reach the Moon, then Mars. Team up with friends, chat, dance after each win and race up the leaderboard."
-             data-fr="Équipe-toi au village des monstres, puis grimpe la Tour salle après salle, niveau après niveau. Bats les gardiens de la Terre pour rejoindre la Lune, puis Mars. Joue avec tes amis, discute, danse après chaque victoire et grimpe au classement.">
-            Gear up in Monster Village, then climb the Tower room by room, level after level. Beat the guardians on Earth to reach the Moon, then Mars. Team up with friends, chat, dance after each win and race up the leaderboard.</p>
-          <ul class="tags">
-            <li data-en="Action" data-fr="Action">Action</li>
-            <li data-en="Multiplayer" data-fr="Multijoueur">Multiplayer</li>
-            <li data-en="Phone & computer" data-fr="Téléphone et ordinateur">Phone &amp; computer</li>
-          </ul>
-          <div class="links"><a class="play" href="https://tower.meebits.studio/" data-en="▶ Play Tower Monster" data-fr="▶ Jouer à Tower Monster">▶ Play Tower Monster</a>
+          <p data-en="Climb the Tower, beat its monsters, then fly to the Moon and Mars." data-fr="Grimpe la Tour, bats ses monstres, puis file sur la Lune et sur Mars.">Climb the Tower, beat its monsters, then fly to the Moon and Mars.</p>
+          <p class="more" data-en="An action game, alone or with friends, on phone, tablet and computer." data-fr="Un jeu d&#x27;action, seul ou entre amis, sur téléphone, tablette et ordinateur.">An action game, alone or with friends, on phone, tablet and computer.</p>
+          <div class="links"><a class="go" href="https://tower.meebits.studio/" data-en="Play Tower Monster" data-fr="Jouer à Tower Monster">Play Tower Monster</a>
             <a class="code" href="https://github.com/didierkrux/tower-monster" target="_blank" rel="noopener" data-en="Code on GitHub" data-fr="Code sur GitHub">Code on GitHub</a></div>
         </div>
       </article>
-
-      <article class="game featured" data-star="elliot">
-        <a class="cover" href="https://elliot.meebits.studio/">
-          <img src="/games/elliot.jpg" alt="Elliot, an elephant Meebit who teaches languages" width="1200" height="630" />
-        </a>
-        <div class="info">
+      <article class="say" data-id="elliot">
+        <a class="cover" href="https://elliot.meebits.studio/"><img src="/games/elliot.jpg" alt="Elliot, an elephant Meebit who teaches languages" width="1200" height="630" loading="lazy" /></a>
+        <div>
           <h2>Elliot</h2>
-          <p data-en="Learn a language by talking with Elliot, a friendly elephant teacher. Choose a conversation, a role play, vocabulary or grammar, then hold the button and talk. Today he teaches English, explains in French or Spanish, and helps you fix your mistakes."
-             data-fr="Apprends une langue en parlant avec Elliot, un professeur éléphant sympathique. Choisis une conversation, un jeu de rôle, du vocabulaire ou de la grammaire, puis maintiens le bouton et parle. Aujourd'hui, il enseigne l'anglais, explique en français ou en espagnol et t'aide à corriger tes erreurs.">
-            Learn a language by talking with Elliot, a friendly elephant teacher. Choose a conversation, a role play, vocabulary or grammar, then hold the button and talk. Today he teaches English, explains in French or Spanish, and helps you fix your mistakes.</p>
-          <ul class="tags">
-            <li data-en="Language lessons" data-fr="Cours de langue">Language lessons</li>
-            <li data-en="In French or Spanish" data-fr="En français ou en espagnol">In French or Spanish</li>
-            <li data-en="Voice only" data-fr="100 % vocal">Voice only</li>
-            <li data-en="Access code needed" data-fr="Code d'accès requis">Access code needed</li>
-          </ul>
-          <div class="links"><a class="play" href="https://elliot.meebits.studio/" data-en="▶ Talk with Elliot" data-fr="▶ Parler avec Elliot">▶ Talk with Elliot</a>
+          <p data-en="Learn English by talking out loud with a friendly elephant." data-fr="Apprends l&#x27;anglais en parlant à voix haute avec un éléphant sympa.">Learn English by talking out loud with a friendly elephant.</p>
+          <p class="more" data-en="He explains in French or Spanish. You&#x27;ll need an access code." data-fr="Il explique en français ou en espagnol. Il te faudra un code d&#x27;accès.">He explains in French or Spanish. You'll need an access code.</p>
+          <div class="links"><a class="go" href="https://elliot.meebits.studio/" data-en="Talk with Elliot" data-fr="Parler avec Elliot">Talk with Elliot</a>
             <a class="code" href="https://github.com/didierkrux/elliot-english-teacher" target="_blank" rel="noopener" data-en="Code on GitHub" data-fr="Code sur GitHub">Code on GitHub</a></div>
         </div>
       </article>
-
-      <article class="game featured" data-star="eli5">
-        <a class="cover" href="https://eli5.meebits.studio/">
-          <img src="/games/eli5.jpg" alt="eli5: Eli, a Meebit in a suit and glasses, next to the words Ethereum, explained like I'm 5" width="1200" height="630" />
-        </a>
-        <div class="info">
+      <article class="say" data-id="eli5">
+        <a class="cover" href="https://eli5.meebits.studio/"><img src="/games/eli5.jpg" alt="eli5: Eli, a Meebit in a suit and glasses, next to the words Ethereum, explained like I&#x27;m 5" width="1200" height="630" loading="lazy" /></a>
+        <div>
           <h2>eli5</h2>
-          <p data-en="Ethereum, explained like you're 5. Ask Eli anything, or pick one of Vitalik's articles: he answers out loud with an everyday comparison and a picture that builds up as he talks, at the level you choose. Some pictures can be played with, like a chain you can tamper with."
-             data-fr="Ethereum, expliqué comme si tu avais 5 ans. Pose une question à Eli ou choisis un article de Vitalik : il répond à voix haute avec une comparaison de tous les jours et un dessin qui se construit pendant qu'il parle, au niveau que tu choisis. Certains dessins se manipulent, comme une chaîne que tu peux essayer de falsifier.">
-            Ethereum, explained like you're 5. Ask Eli anything, or pick one of Vitalik's articles: he answers out loud with an everyday comparison and a picture that builds up as he talks, at the level you choose. Some pictures can be played with, like a chain you can tamper with.</p>
-          <ul class="tags">
-            <li data-en="Ethereum" data-fr="Ethereum">Ethereum</li>
-            <li data-en="Talk or type" data-fr="À l'oral ou à l'écrit">Talk or type</li>
-            <li data-en="In English" data-fr="En anglais">In English</li>
-            <li data-en="Phone & computer" data-fr="Téléphone et ordinateur">Phone &amp; computer</li>
-          </ul>
-          <div class="links"><a class="play" href="https://eli5.meebits.studio/" data-en="▶ Ask Eli" data-fr="▶ Demander à Eli">▶ Ask Eli</a>
+          <p data-en="Ask Eli anything about Ethereum. He explains it like you&#x27;re 5." data-fr="Pose à Eli tes questions sur Ethereum. Il explique comme si tu avais 5 ans.">Ask Eli anything about Ethereum. He explains it like you're 5.</p>
+          <p class="more" data-en="Talk or type. He answers out loud, in English, and draws as he goes." data-fr="À l&#x27;oral ou à l&#x27;écrit. Il répond à voix haute, en anglais, et dessine en même temps.">Talk or type. He answers out loud, in English, and draws as he goes.</p>
+          <div class="links"><a class="go" href="https://eli5.meebits.studio/" data-en="Ask Eli" data-fr="Demander à Eli">Ask Eli</a>
             <a class="code" href="https://github.com/didierkrux/eli5" target="_blank" rel="noopener" data-en="Code on GitHub" data-fr="Code sur GitHub">Code on GitHub</a></div>
         </div>
       </article>
-    </section>
+    </div>
+    <nav id="nav" aria-label="Projects"><a href="https://tower.meebits.studio/">Tower Monster</a><a href="https://elliot.meebits.studio/">Elliot</a><a href="https://eli5.meebits.studio/">eli5</a></nav>
   </main>
 
   <footer>
@@ -131,39 +92,30 @@
   </footer>
 
   <script>
-    // English by default; French if chosen (remembered) or if the browser prefers it and nothing was chosen.
-    const saved = localStorage.getItem("meebits-studio-lang");
-    let lang = saved || "en";
+    // English by default; French when chosen, and remembered.
+    const root = document.documentElement, world = document.getElementById("world");
+    const store = { get: () => { try { return localStorage.getItem("meebits-studio-lang"); } catch { return null; } }, set: (l) => { try { localStorage.setItem("meebits-studio-lang", l); } catch {} } };
+    const langs = document.querySelectorAll(".lang button");
     const apply = (l) => {
-      lang = l;
-      document.documentElement.lang = l;
+      root.lang = l;
       document.querySelectorAll("[data-en]").forEach((el) => (el.textContent = el.dataset[l]));
-      document.querySelectorAll(".lang button").forEach((b) => b.classList.toggle("on", b.dataset.lang === l));
+      langs.forEach((b) => b.setAttribute("aria-pressed", b.dataset.lang === l));
     };
-    document.querySelectorAll(".lang button").forEach((b) => (b.onclick = () => {
-      localStorage.setItem("meebits-studio-lang", b.dataset.lang);
-      apply(b.dataset.lang);
-    }));
-    apply(lang);
+    langs.forEach((b) => (b.onclick = () => { store.set(b.dataset.lang); apply(b.dataset.lang); }));
+    apply(store.get() === "fr" ? "fr" : "en");
+
+    // Which project the page is about: its colours, its name behind the cube, its text.
+    const NAMES = { "tower-monster": "TOWER<br>MONSTER", elliot: "ELLIOT", eli5: "ELI5" }, SKY = { "tower-monster": "#6b3fe0", elliot: "#22a7f5", eli5: "#ffb800" };
+    window.setProject = (id) => {
+      world.dataset.on = id;
+      document.getElementById("name").innerHTML = NAMES[id];
+      document.querySelectorAll(".say").forEach((a) => a.classList.toggle("on", a.dataset.id === id));
+      document.querySelectorAll("#nav a").forEach((a, i) => a.setAttribute("aria-current", Object.keys(NAMES)[i] === id));
+      document.querySelector('meta[name="theme-color"]').content = SKY[id];
+    };
+    setProject(NAMES[location.hash.slice(1)] ? location.hash.slice(1) : "tower-monster");
+    // If the 3D cannot start, show the plain cards.
+    if (root.classList.contains("live")) import("/scene.js").catch((e) => { console.warn(e); root.classList.remove("live"); });
   </script>
-  <script>
-    // The cube turns by itself and leans towards the pointer (still, for people who prefer less motion).
-    (() => {
-      const cube = document.querySelector(".cube"), inside = document.querySelector(".cube .inside");
-      if (!cube || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-      let tx = 0, ty = 0, x = 0, y = 0, spin = 0, last = performance.now();
-      addEventListener("pointermove", (e) => { tx = (e.clientX / innerWidth - 0.5) * 50; ty = (e.clientY / innerHeight - 0.5) * 24; });
-      const turn = (now) => {
-        const dt = Math.min(0.05, (now - last) / 1000); last = now;
-        spin += dt * 14; x += (tx - x) * 0.06; y += (ty - y) * 0.06;
-        const yaw = -32 + spin + x;
-        cube.style.transform = `rotateX(${-18 - y}deg) rotateY(${yaw}deg)`;
-        inside.style.transform = `translate(-50%, -50%) rotateY(${-yaw}deg)`; // the Meebit keeps facing us
-        requestAnimationFrame(turn);
-      };
-      requestAnimationFrame(turn);
-    })();
-  </script>
-  <script type="module" src="/scene.js"></script>
 </body>
 </html>
